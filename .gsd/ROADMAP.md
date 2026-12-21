@@ -1,0 +1,37 @@
+# Roadmap — PromoManagementSystem (`com.tory.pms`)
+
+Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified commits.
+
+## Phase 1 — Foundation, Core Engine & Multi-Flavor Scaffold (Completed)
+- [x] Initialize Git repository and `.gsd/` + `AGENTS.md` governance docs.
+- [x] Gradle multi-module setup (`:app`, `:core-parser`, `:core-storage`, `:core-bg`, `:ad-api`, `:ad-noop`, `:ad-tapsell-plus`, `:ad-adivery`, `:ad-admob`).
+- [x] Pure-Kotlin `:core-parser` (digit/percent/text normalization, Iran merchant JSON, regex parser, OTP/bank filter, SHA-256 dedup, hottest scorer) + JUnit test suite.
+- [x] Encrypted `:core-storage` (Android Keystore AES-256-GCM + SQLite promo store, zero raw SMS persistence).
+- [x] `:core-bg` (foreground watcher, cooldown/mute manager, smart notification trigger, `NotificationListenerService`, opt-in overlay controller).
+- [x] All 4 ad adapter modules (`noop`, `tapsell-plus`, `adivery`, `admob`) + `AdGateController` (2.5s timeout + frequency cap + house-ad fallback).
+- [x] `:app` with `irDirect` and `globalStore` flavors, Material 3 RTL UI (hottest feed, search, merchant filter, settings/privacy screen, overlay toggle, reveal/copy + open target app).
+- [x] GitHub Actions CI (`ci.yml` + `release.yml`) and `releases/apps.json` schema.
+- [x] Empirical verification: parser & ad-api unit tests, debug APK builds for both flavors, compile checks for all 4 ad adapters, merged-manifest check.
+
+## Phase 2 — Real Iran SMS Corpus & Parser Hardening (Next)
+- [ ] Collect anonymized real-world promo SMS corpus (Snapp, Snappfood, Digikala, Okala, Tapsi, Torob, Basalam, Filimo, Namava, etc.).
+- [ ] Add Jalali/Shamsi date parsing (`تا ۱۴۰۵/۱۰/۳۰`, `تا پایان آذر`, `فقط امروز`).
+- [ ] Tune merchant sender-ID matching and scoring weights; achieve >= 92% precision on labeled test corpus.
+- [ ] Optional migration of `:core-storage` from Keystore-AES SQLite to Room + SQLCipher if needed.
+
+## Phase 3 — Real Ad SDK Integration & CI Secrets Wiring
+- [ ] Register `com.tory.pms` on Tapsell Plus + Adivery publisher panels and confirm direct-APK whitelisting.
+- [ ] Enable `-PenableTapsellSdk=true` / `-PenableAdiverySdk=true` real SDK bindings inside private CI release workflow.
+- [ ] Wire remote config JSON (`ad-config.json` on `tory.ir/releases/`) for `showAds`, `timeoutMs`, and house-ad cards.
+- [ ] Wire static affiliate/CPS deep-link template JSON (Effilio / merchant links) without touching SMS data.
+
+## Phase 4 — `tory.ir` Release Hub & Direct APK Beta
+- [ ] Host signed `irDirect` APK + SHA-256 + `apps.json` on Iran-accessible CDN/storage under `tory.ir/releases/`.
+- [ ] Add download page on `tory.ir` (language/manual selector, open-source link, SHA-256, 3-step install guide — no strict IP hiding).
+- [ ] Test on real Xiaomi (MIUI/HyperOS), Samsung, and Pixel devices (Autostart, battery optimization, Play Protect UX, VPN-on ad fallback).
+- [ ] Implement in-app self-updater reading `apps.json`, verifying SHA-256, and launching PackageInstaller.
+
+## Phase 5 — Global Store Launch (UAE / Oman / Multi-Country)
+- [ ] Add `merchants_ae.json`, `merchants_om.json`, and localized strings (`values-ar`).
+- [ ] Register legal UAE/Oman Play Console + AdMob accounts, configure `app-ads.txt` and UMP consent.
+- [ ] Build `globalStore` release with `-PpmsAdProvider=admob -PenableAdmobSdk=true` and verify clean manifest + Play Console review.

@@ -1,0 +1,11 @@
+<resources>
+    <color name="pms_primary">#0F766E</color>
+    <color name="pms_primary_dark">#115E59</color>
+    <color name="pms_accent">#F59E0B</color>
+    <color name="pms_bg">#F8FAFC</color>
+    <color name="pms_card">#FFFFFF</color>
+    <color name="pms_text">#0F172A</color>
+    <color name="pms_muted">#475569</color>
+    <color name="pms_badge_bg">#FEF3C7</color>
+    <color name="pms_badge_text">#92400E</color>
+</resources>

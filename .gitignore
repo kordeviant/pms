@@ -1,0 +1,33 @@
+# Gradle & Android
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+*.log
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets & Keystores (NEVER commit)
+*.jks
+*.keystore
+*.p12
+*.pepk
+keystore.properties
+secrets.properties
+ad-secrets.properties
+.env
+.env.*
+
+# Release artifacts
+*.apk
+*.aab
+*.idsig
+releases/*.apk
+releases/*.sha256
+
+# Misc
+.antigravityignore

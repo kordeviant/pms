@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "provider": "tapsell-plus",
+  "showAds": true,
+  "timeoutMs": 2500,
+  "minIntervalBetweenAdsSeconds": 90,
+  "rewardedUnitId": "",
+  "interstitialUnitId": "",
+  "nativeUnitId": "",
+  "houseAdEnabled": true,
+  "houseAdTitle": "Tory Super App",
+  "houseAdSubtitle": "More tools & services at tory.ir",
+  "houseAdUrl": "https://tory.ir"
+}

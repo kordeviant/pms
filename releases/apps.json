@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-21T00:00:00Z",
+  "apps": [
+    {
+      "id": "com.tory.pms",
+      "name": "PromoManagementSystem",
+      "channel": "irDirect",
+      "country": "IR",
+      "versionCode": 1,
+      "versionName": "0.1.0",
+      "minSdk": 24,
+      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.1.0-irDirect.apk",
+      "sha256": "REPLACE_WITH_CI_GENERATED_SHA256",
+      "sourceUrl": "https://github.com/tory-org/discounts-tory-helpers",
+      "commit": "REPLACE_WITH_COMMIT_SHA",
+      "changelog": "Initial open-source beta with local SMS promo parsing, hottest ranking, merchant search, smart notifications, and opt-in overlay.",
+      "adConfigUrl": "https://tory.ir/releases/pms/ad-config-ir.json"
+    }
+  ]
+}

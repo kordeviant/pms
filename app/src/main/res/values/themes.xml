@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.PMS" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/pms_primary</item>
+        <item name="colorPrimaryDark">@color/pms_primary_dark</item>
+        <item name="colorSecondary">@color/pms_accent</item>
+        <item name="android:windowBackground">@color/pms_bg</item>
+    </style>
+</resources>

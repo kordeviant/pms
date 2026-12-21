@@ -1,0 +1,68 @@
+package com.tory.pms.ui
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.tory.pms.BuildConfig
+import com.tory.pms.PmsApplication
+import com.tory.pms.R
+import com.tory.pms.databinding.ActivitySettingsBinding
+
+class SettingsActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivitySettingsBinding
+    private lateinit var app: PmsApplication
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivitySettingsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        app = application as PmsApplication
+
+        binding.switchBgAlerts.isChecked = app.prefs.backgroundAlertsEnabled
+        binding.switchBgAlerts.setOnCheckedChangeListener { _, isChecked ->
+            app.prefs.backgroundAlertsEnabled = isChecked
+        }
+
+        binding.switchOverlay.isChecked = app.prefs.overlayBubbleEnabled
+        binding.switchOverlay.setOnCheckedChangeListener { _, isChecked ->
+            app.prefs.overlayBubbleEnabled = isChecked
+            if (isChecked && !Settings.canDrawOverlays(this)) {
+                openOverlayPermissionSettings()
+            }
+        }
+
+        binding.btnUsageAccess.setOnClickListener {
+            runCatching { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        }
+        binding.btnNotifListener.setOnClickListener {
+            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        }
+        binding.btnOverlayPerm.setOnClickListener { openOverlayPermissionSettings() }
+        binding.btnClearData.setOnClickListener {
+            app.repository.deleteAll()
+            Toast.makeText(this, "Deleted all saved promos", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.versionInfoText.text = getString(
+            R.string.version_info,
+            "${BuildConfig.VERSION_NAME} (${BuildConfig.FLAVOR})",
+            BuildConfig.GIT_COMMIT,
+            BuildConfig.AD_PROVIDER_ID
+        )
+    }
+
+    private fun openOverlayPermissionSettings() {
+        runCatching {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+            )
+        }
+    }
+}

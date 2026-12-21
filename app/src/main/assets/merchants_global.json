@@ -1,0 +1,39 @@
+{
+  "country": "GLOBAL",
+  "version": 1,
+  "merchants": [
+    {
+      "id": "noon",
+      "displayName": "Noon",
+      "displayNameFa": "نون",
+      "packageNames": ["com.noon.buyerapp"],
+      "senderPatterns": ["noon"],
+      "keywords": ["noon"],
+      "deepLink": "noon://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "AED"
+    },
+    {
+      "id": "careem",
+      "displayName": "Careem",
+      "displayNameFa": "کریم",
+      "packageNames": ["com.careem.acma"],
+      "senderPatterns": ["careem"],
+      "keywords": ["careem"],
+      "deepLink": "careem://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "AED"
+    },
+    {
+      "id": "talabat",
+      "displayName": "Talabat",
+      "displayNameFa": "طلبات",
+      "packageNames": ["com.talabat"],
+      "senderPatterns": ["talabat"],
+      "keywords": ["talabat"],
+      "deepLink": "talabat://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "AED"
+    }
+  ]
+}

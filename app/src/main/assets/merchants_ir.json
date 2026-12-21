@@ -1,0 +1,83 @@
+{
+  "country": "IR",
+  "version": 1,
+  "merchants": [
+    {
+      "id": "snapp",
+      "displayName": "Snapp",
+      "displayNameFa": "اسنپ",
+      "packageNames": ["cab.snapp.passenger", "cab.snapp.snappfood"],
+      "senderPatterns": ["snapp", "snappfood", "10002000"],
+      "keywords": ["اسنپ", "اسنپ‌فود", "اسنپ فود", "snapp"],
+      "deepLink": "snapp://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "digikala",
+      "displayName": "Digikala",
+      "displayNameFa": "دیجی‌کالا",
+      "packageNames": ["com.digikala", "com.digikala.jet"],
+      "senderPatterns": ["digikala", "digikala jet"],
+      "keywords": ["دیجی‌کالا", "دیجی کالا", "دیجی‌جت", "digikala"],
+      "deepLink": "digikala://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "okala",
+      "displayName": "Okala",
+      "displayNameFa": "اکالا",
+      "packageNames": ["com.okala.app", "ir.okala.customer"],
+      "senderPatterns": ["okala"],
+      "keywords": ["اکالا", "افق کوروش", "okala"],
+      "deepLink": "okala://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "tapsi",
+      "displayName": "Tapsi",
+      "displayNameFa": "تپسی",
+      "packageNames": ["taxi.tap30.passenger"],
+      "senderPatterns": ["tapsi", "tap30"],
+      "keywords": ["تپسی", "tapsi", "tap30"],
+      "deepLink": "tapsi://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "torob",
+      "displayName": "Torob",
+      "displayNameFa": "ترب",
+      "packageNames": ["ir.torob"],
+      "senderPatterns": ["torob"],
+      "keywords": ["ترب", "torob"],
+      "deepLink": "torob://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "basalam",
+      "displayName": "Basalam",
+      "displayNameFa": "باسلام",
+      "packageNames": ["com.basalam.app"],
+      "senderPatterns": ["basalam"],
+      "keywords": ["باسلام", "با سلام", "basalam"],
+      "deepLink": "basalam://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "filimo",
+      "displayName": "Filimo",
+      "displayNameFa": "فیلیمو",
+      "packageNames": ["com.aparat.filimo"],
+      "senderPatterns": ["filimo"],
+      "keywords": ["فیلیمو", "filimo"],
+      "deepLink": "filimo://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    }
+  ]
+}

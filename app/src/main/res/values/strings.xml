@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">PromoManagementSystem</string>
+    <string name="search_hint">Search company or code (e.g. Snapp, Digikala)…</string>
+    <string name="filter_all">All</string>
+    <string name="btn_scan_sms">Scan SMS</string>
+    <string name="btn_settings">Settings</string>
+    <string name="btn_use_code">Copy &amp; Open</string>
+    <string name="btn_mark_used">Used</string>
+    <string name="empty_state">No discount codes yet.\nScan your SMS inbox or enable Notification Listener in Settings.\nAll parsing happens locally — nothing leaves your device.</string>
+    <string name="settings_title">Settings &amp; Privacy</string>
+    <string name="privacy_summary">100% local &amp; backendless: SMS text is never uploaded and never stored. Only encrypted promo fields and a SHA-256 dedup hash are kept on-device.</string>
+    <string name="bg_alerts_label">Smart background alerts (Notification)</string>
+    <string name="overlay_label">Floating overlay bubble (opt-in)</string>
+    <string name="grant_usage_access">Grant Usage Access</string>
+    <string name="grant_notif_listener">Enable Notification Listener</string>
+    <string name="grant_overlay">Grant Overlay Permission</string>
+    <string name="clear_all_data">Delete all saved promo codes</string>
+    <string name="copied_toast">Copied %1$s</string>
+    <string name="house_ad_fallback">Supported by Tory — visit tory.ir</string>
+    <string name="scan_done">Added %1$d new discount codes</string>
+    <string name="scan_unavailable_store">Inbox scan is disabled in the store flavor. Enable Notification Listener to capture incoming promo alerts.</string>
+    <string name="version_info">Build %1$s • Commit %2$s • Ads: %3$s</string>
+</resources>

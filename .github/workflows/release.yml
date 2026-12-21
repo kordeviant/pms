@@ -1,0 +1,70 @@
+name: Release Build (Inject Secrets)
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Flavor to build (irDirect or globalStore)"
+        required: true
+        default: "irDirect"
+        type: choice
+        options: [ irDirect, globalStore ]
+      ad_provider:
+        description: "Ad adapter module"
+        required: true
+        default: "noop"
+        type: choice
+        options: [ noop, tapsell-plus, adivery, admob ]
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - name: Decode release keystore from secret (if provided)
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PMS_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "${RUNNER_TEMP}/release.keystore"
+          echo "PMS_KEYSTORE_PATH=${RUNNER_TEMP}/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          PMS_KEYSTORE_PASSWORD: ${{ secrets.PMS_KEYSTORE_PASSWORD }}
+          PMS_KEY_ALIAS: ${{ secrets.PMS_KEY_ALIAS }}
+          PMS_KEY_PASSWORD: ${{ secrets.PMS_KEY_PASSWORD }}
+          TAPSELL_APP_ID: ${{ secrets.TAPSELL_APP_ID }}
+          TAPSELL_REWARDED_ZONE_ID: ${{ secrets.TAPSELL_REWARDED_ZONE_ID }}
+          TAPSELL_INTERSTITIAL_ZONE_ID: ${{ secrets.TAPSELL_INTERSTITIAL_ZONE_ID }}
+          ADIVERY_APP_ID: ${{ secrets.ADIVERY_APP_ID }}
+          ADIVERY_REWARDED_PLACEMENT_ID: ${{ secrets.ADIVERY_REWARDED_PLACEMENT_ID }}
+          ADIVERY_INTERSTITIAL_PLACEMENT_ID: ${{ secrets.ADIVERY_INTERSTITIAL_PLACEMENT_ID }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
+          ADMOB_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_UNIT_ID }}
+        run: |
+          CAP_CHANNEL="$(tr '[:lower:]' '[:upper:]' <<< ${INPUT_CHANNEL:0:1})${INPUT_CHANNEL:1}"
+          gradle --no-daemon --max-workers=4 \
+            -PpmsAdProvider="${{ inputs.ad_provider }}" \
+            ":app:assemble${CAP_CHANNEL}Release"
+          sha256sum app/build/outputs/apk/${{ inputs.channel }}/release/*.apk > app/build/outputs/apk/checksum.sha256
+
+      - name: Upload APK & SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: pms-${{ inputs.channel }}-${{ inputs.ad_provider }}
+          path: |
+            app/build/outputs/apk/${{ inputs.channel }}/release/*.apk
+            app/build/outputs/apk/checksum.sha256

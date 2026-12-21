@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">PromoManagementSystem</string>
+    <string name="search_hint">جستجوی شرکت یا کد (مثلاً اسنپ، دیجی‌کالا)…</string>
+    <string name="filter_all">همه</string>
+    <string name="btn_scan_sms">اسکن پیامک‌ها</string>
+    <string name="btn_settings">تنظیمات</string>
+    <string name="btn_use_code">کپی و باز کردن</string>
+    <string name="btn_mark_used">استفاده‌شده</string>
+    <string name="empty_state">هنوز کد تخفیفی پیدا نشده.\nپیامک‌ها را اسکن کنید یا شنود اعلان‌ها را در تنظیمات فعال کنید.\nتمام تحلیل‌ها روی گوشی انجام می‌شود و هیچ پیامکی ارسال نمی‌شود.</string>
+    <string name="settings_title">تنظیمات و حریم خصوصی</string>
+    <string name="privacy_summary">کاملاً آفلاین و بدون سرور: متن پیامک‌ها هرگز ارسال یا ذخیره نمی‌شود. فقط اطلاعات کد تخفیف به شکل رمزنگاری‌شده و هش SHA-256 روی گوشی می‌ماند.</string>
+    <string name="bg_alerts_label">هشدار هوشمند در پس‌زمینه (اعلان)</string>
+    <string name="overlay_label">حباب شناور روی صفحه (اختیاری)</string>
+    <string name="grant_usage_access">دسترسی تشخیص اپ فعال</string>
+    <string name="grant_notif_listener">فعال‌سازی شنود اعلان‌ها</string>
+    <string name="grant_overlay">دسترسی نمایش روی اپ‌های دیگر</string>
+    <string name="clear_all_data">حذف همه کدهای ذخیره‌شده</string>
+    <string name="copied_toast">کد %1$s کپی شد</string>
+    <string name="house_ad_fallback">پشتیبانی‌شده توسط توری — tory.ir</string>
+    <string name="scan_done">%1$d کد تخفیف جدید اضافه شد</string>
+    <string name="scan_unavailable_store">اسکن کامل صندوق پیامک در نسخه استور غیرفعال است. برای دریافت خودکار، شنود اعلان‌ها را فعال کنید.</string>
+    <string name="version_info">نسخه %1$s • کامیت %2$s • تبلیغات: %3$s</string>
+</resources>

@@ -1,0 +1,4 @@
+<manifest>
+    <!-- Intentionally empty: globalStore relies solely on NotificationListenerService from :core-bg.
+         Zero READ_SMS, RECEIVE_SMS, or REQUEST_INSTALL_PACKAGES permissions allowed here. -->
+</manifest>
