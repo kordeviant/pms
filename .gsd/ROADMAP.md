@@ -27,7 +27,9 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Battery-safe `PromoWatcherService` (`foregroundServiceType="specialUse"`, screen-on-only 4s polling, `BootCompletedReceiver`, localized Persian promo notification) — live-verified opening Digikala (`com.digikala.firebolt`) fires high-priority `pms_promo_alerts` notification!
 - [x] Fix Persian month word-boundary bug (`ساعت ۱۲ دیجی‌کالا` != `12 دی`), add 14-day undated freshness TTL + 180-day max expiry sanity guard.
 - [x] Add Active-Discount Analytics Dashboard (valid unused Toman total + company breakdown strip), `CheckBox` (`استفاده نشده`/`استفاده‌شده`), and modern coupon-style card redesign.
-- [ ] Improve coverage for remaining unknown-date SMS patterns and handle `90%+` hype when no fixed amount exists.
+- [x] Build lightweight real on-device ML module (`:core-ai` + `ml/train_promo_ml.py` + `app/src/main/assets/pms_ai_model.bin`, **136.4 KB INT8**, zero native `.so` bloat): trained on 4,700 anonymized SMS + synthetic seeds (`is_promo` val `99.32%`, unseen Persian slang `expiry_intent` **`95.35%`** FP32/INT8 zero-drop, `category` **`83.72%`**).
+- [x] Live-verified hybrid ML + `JalaliCalendar` on OnePlus (`2bdfcff9`): expiry coverage jumped **`55% -> 67%` (`1,231/1,824` in 15s)**, `26/26` unit tests pass, APK `6.7 MB` debug, zero crashes.
+- [ ] Optional future ML upgrade: fine-tune a Persian DistilBERT/ONNX model on GPU and swap behind `OnDeviceAiModel` when a larger manually labeled corpus exists.
 - [ ] Optional migration of `:core-storage` from Keystore-AES SQLite to Room + SQLCipher if needed.
 
 ## Phase 3 — Real Ad SDK Integration & CI Secrets Wiring

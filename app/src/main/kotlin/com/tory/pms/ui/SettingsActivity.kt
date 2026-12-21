@@ -77,11 +77,12 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, "Deleted all saved promos", Toast.LENGTH_SHORT).show()
         }
 
+        val aiTag = app.aiModel?.modelVersion ?: "off"
         binding.versionInfoText.text = getString(
             R.string.version_info,
             "${BuildConfig.VERSION_NAME} (${BuildConfig.FLAVOR})",
             BuildConfig.GIT_COMMIT,
-            BuildConfig.AD_PROVIDER_ID
+            "${BuildConfig.AD_PROVIDER_ID} • AI: $aiTag"
         )
     }
 

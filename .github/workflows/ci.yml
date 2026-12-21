@@ -22,7 +22,7 @@ jobs:
           gradle-version: '8.12'
 
       - name: Run pure JVM unit tests
-        run: gradle --no-daemon --max-workers=4 :core-parser:test :ad-api:test
+        run: gradle --no-daemon --max-workers=4 :core-parser:test :core-ai:test :ad-api:test
 
       - name: Build both flavors (default open-source noop adapter)
         run: gradle --no-daemon --max-workers=4 :app:assembleIrDirectDebug :app:assembleGlobalStoreDebug

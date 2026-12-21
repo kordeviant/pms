@@ -19,6 +19,7 @@ rootProject.name = "PromoManagementSystem"
 include(
     ":app",
     ":core-parser",
+    ":core-ai",
     ":core-storage",
     ":core-bg",
     ":ad-api",

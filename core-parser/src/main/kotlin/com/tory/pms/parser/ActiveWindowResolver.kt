@@ -122,6 +122,43 @@ object ActiveWindowResolver {
 
     private const val MAX_REASONABLE_TTL_MS: Long = 180L * 86_400_000L
 
+    /**
+     * Converts a semantic intent predicted by the on-device ML model (:core-ai) into an exact epoch timestamp.
+     * Used when free-form Persian slang isn't matched by deterministic calendar formats.
+     */
+    fun resolveFromIntent(
+        intentLabel: String,
+        receivedAtMs: Long,
+        timeZone: TimeZone = defaultTimeZone
+    ): ActiveWindow {
+        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = receivedAtMs }
+        return when (intentLabel) {
+            "SAME_DAY" -> {
+                setEndOfDay(cal, null, null)
+                ActiveWindow(cal.timeInMillis, ExpiryConfidence.SAME_DAY, "AI: همان روز")
+            }
+            "TOMORROW" -> {
+                cal.add(Calendar.DAY_OF_MONTH, 1)
+                setEndOfDay(cal, null, null)
+                ActiveWindow(cal.timeInMillis, ExpiryConfidence.SAME_DAY, "AI: تا فردا")
+            }
+            "RELATIVE_DAYS" -> {
+                cal.add(Calendar.DAY_OF_MONTH, 3)
+                setEndOfDay(cal, null, null)
+                ActiveWindow(cal.timeInMillis, ExpiryConfidence.RELATIVE_DURATION, "AI: چند روز")
+            }
+            "WEEKDAY" -> {
+                // End of current Persian week (Friday 23:59:59)
+                val dow = cal.get(Calendar.DAY_OF_WEEK)
+                val deltaToFriday = (Calendar.FRIDAY - dow + 7) % 7
+                cal.add(Calendar.DAY_OF_MONTH, deltaToFriday)
+                setEndOfDay(cal, null, null)
+                ActiveWindow(cal.timeInMillis, ExpiryConfidence.WEEKDAY, "AI: تا پایان هفته")
+            }
+            else -> ActiveWindow(null, ExpiryConfidence.UNKNOWN, null)
+        }
+    }
+
     private fun resolveInternal(
         normalizedText: String,
         receivedAtMs: Long,

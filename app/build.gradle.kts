@@ -95,6 +95,7 @@ android {
 
 dependencies {
     implementation(project(":core-parser"))
+    implementation(project(":core-ai"))
     implementation(project(":core-storage"))
     implementation(project(":core-bg"))
     implementation(project(":ad-api"))

@@ -4,7 +4,8 @@ import java.security.MessageDigest
 
 class DiscountParser(
     private val catalog: MerchantCatalog,
-    private val scorer: PromoScorer = PromoScorer()
+    private val scorer: PromoScorer = PromoScorer(),
+    private val aiModel: OnDeviceAiModel? = null
 ) {
     private val promoSignals = listOf(
         "تخفیف", "کد تخفیف", "کدتخفیف", "هدیه", "رایگان", "کوپن", "آفر",
@@ -75,6 +76,12 @@ class DiscountParser(
             return null
         }
 
+        // Optional real on-device ML analysis (:core-ai quantized INT8 model)
+        val ai = aiModel?.analyze(withoutUrls)
+        if (ai != null && ai.isPromoProb < 0.25f) {
+            return null
+        }
+
         // 2. Extract promo code from URL-stripped text so short links aren't mistaken for codes
         val code = extractCode(withoutUrls) ?: return null
 
@@ -114,13 +121,24 @@ class DiscountParser(
         val (type, value, currency) = extractDiscount(withoutUrls, lower, defaultCurrency)
         val maxCap = extractScaledAmount(maxCapRegex, withoutUrls)
         val minOrder = extractScaledAmount(minOrderRegex, withoutUrls)
-        val activeWindow = ActiveWindowResolver.resolve(withoutUrls, receivedAtMs)
+        val ruleWindow = ActiveWindowResolver.resolve(withoutUrls, receivedAtMs)
+        val activeWindow = when {
+            ruleWindow.confidence == ExpiryConfidence.EXACT_DATE -> ruleWindow
+            ai != null && ai.expiryIntent.label == "NO_EXPIRY" && ai.expiryIntent.confidence >= 0.78f && ruleWindow.confidence == ExpiryConfidence.SAME_DAY ->
+                ActiveWindow(null, ExpiryConfidence.UNKNOWN, null)
+            ruleWindow.confidence != ExpiryConfidence.UNKNOWN -> ruleWindow
+            ai != null && ai.expiryIntent.label != "NO_EXPIRY" && ai.expiryIntent.confidence >= 0.55f ->
+                ActiveWindowResolver.resolveFromIntent(ai.expiryIntent.label, receivedAtMs)
+            else -> ruleWindow
+        }
         val rawExpiry = activeWindow.rawText ?: expiryRegex.find(withoutUrls)?.groupValues?.getOrNull(1)?.trim()
 
         val freeDelivery = PromoIntelligence.hasFreeDelivery(lower) || type == DiscountType.FREE_DELIVERY
         val maxUses = PromoIntelligence.extractMaxUses(withoutUrls)
         val scopeTags = PromoIntelligence.extractScopeTags(lower, freeDelivery, maxUses)
-        val category = PromoIntelligence.classifyCategory(lower, merchant?.defaultCategory ?: PromoCategory.GENERAL)
+        val aiCategory = ai?.category?.takeIf { it.confidence >= 0.55f && it.label != "GENERAL" }
+            ?.let { runCatching { PromoCategory.valueOf(it.label) }.getOrNull() }
+        val category = aiCategory ?: PromoIntelligence.classifyCategory(lower, merchant?.defaultCategory ?: PromoCategory.GENERAL)
 
         // 5. Privacy-first dedup hash (raw SMS body is discarded after parsing)
         val dedupHash = sha256("$merchantId|$code|$value|$type")

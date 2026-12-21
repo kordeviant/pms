@@ -1,0 +1,32 @@
+{
+  "feature_dim": 8192,
+  "quantization": "INT8_per_class_symmetric",
+  "model_size_kb": 136.4,
+  "corpus_rows_used": 4700,
+  "val_promo_acc": 0.9932,
+  "val_expiry_acc": 0.9155,
+  "val_category_acc": 0.8995,
+  "unseen_expiry_acc_fp32": 0.9535,
+  "unseen_expiry_acc_int8": 0.9535,
+  "unseen_expiry_per_class": {
+    "EXPLICIT_DATE": 1.0,
+    "NO_EXPIRY": 1.0,
+    "RELATIVE_DAYS": 0.833,
+    "SAME_DAY": 0.9,
+    "TOMORROW": 1.0,
+    "WEEKDAY": 1.0
+  },
+  "unseen_category_acc_fp32": 0.8372,
+  "unseen_category_acc_int8": 0.8372,
+  "unseen_category_per_class": {
+    "ENTERTAINMENT": 0.5,
+    "FINTECH": 1.0,
+    "FOOD": 1.0,
+    "GENERAL": 0.636,
+    "RIDE": 1.0,
+    "SHOPPING": 0.778,
+    "SUPERMARKET": 1.0,
+    "TELECOM": 1.0,
+    "TRAVEL": 1.0
+  }
+}

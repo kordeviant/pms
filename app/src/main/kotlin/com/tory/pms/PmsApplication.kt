@@ -4,10 +4,12 @@ import android.app.Application
 import com.tory.pms.ads.AdProviderFactory
 import com.tory.pms.ads.api.AdGateController
 import com.tory.pms.ads.api.AdRuntimeConfig
+import com.tory.pms.ai.PromoAiEngine
 import com.tory.pms.bg.BgDeps
 import com.tory.pms.bg.PromoNotifier
 import com.tory.pms.parser.DiscountParser
 import com.tory.pms.parser.MerchantCatalog
+import com.tory.pms.parser.OnDeviceAiModel
 import com.tory.pms.storage.AppPreferences
 import com.tory.pms.storage.EncryptedPromoStore
 import com.tory.pms.storage.PromoRepository
@@ -20,6 +22,8 @@ class PmsApplication : Application() {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     lateinit var catalog: MerchantCatalog
+        private set
+    var aiModel: OnDeviceAiModel? = null
         private set
     lateinit var parser: DiscountParser
         private set
@@ -36,7 +40,10 @@ class PmsApplication : Application() {
         super.onCreate()
         val json = assets.open(BuildConfig.DEFAULT_MERCHANTS_ASSET).bufferedReader().use { it.readText() }
         catalog = MerchantCatalog.fromJson(json)
-        parser = DiscountParser(catalog)
+        aiModel = runCatching {
+            assets.open("pms_ai_model.bin").use { PromoAiEngine.load(it) }
+        }.getOrNull()
+        parser = DiscountParser(catalog, aiModel = aiModel)
         repository = EncryptedPromoStore(this)
         prefs = AppPreferences(this)
         com.tory.pms.ui.LanguageManager.apply(this, prefs)
