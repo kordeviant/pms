@@ -33,7 +33,12 @@ data class ParsedPromo(
     val maxCap: Long?,
     val minOrder: Long?,
     val rawExpiryText: String?,
+    val expiresAtMs: Long? = null,
+    val expiryConfidence: ExpiryConfidence = ExpiryConfidence.UNKNOWN,
     val receivedAtMs: Long,
     val used: Boolean = false,
     val score: Double = 0.0
-)
+) {
+    fun isActive(nowMs: Long = System.currentTimeMillis()): Boolean =
+        expiresAtMs == null || expiresAtMs >= nowMs
+}

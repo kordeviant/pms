@@ -160,6 +160,17 @@ class DiscountParserTest {
     }
 
     @Test
+    fun prefersFixedPromoOverAmazingSaleHypePercent() {
+        val sms = "۶۶۰ هزار تومان تخفیف سوپرمارکتی با ارسال رایگان تا ۹۹٪ تخفیف شگفت‌انگیز کد: DGK660 تا شنبه شب در سوپرمارکت دیجی‌کالا"
+        val res = parser.parse("+98500033612", sms, nowMs, nowMs)
+        assertNotNull(res)
+        assertEquals("digikala", res!!.merchantId)
+        assertEquals(DiscountType.FIXED_AMOUNT, res.discountType)
+        assertEquals(660_000L, res.discountValue)
+        assertNotNull(res.expiresAtMs)
+    }
+
+    @Test
     fun scorerRanksHigherRecentDiscountFirst() {
         val hot = parser.parse("Snapp", "اسنپ ۵۰% تخفیف کد: HOT50", nowMs, nowMs)!!
         val oldSmall = parser.parse("Okala", "اکالا ۱۰% تخفیف کد: LOW10", nowMs - 10L * 86_400_000L, nowMs)!!

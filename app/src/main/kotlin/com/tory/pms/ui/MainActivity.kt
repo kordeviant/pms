@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         binding.promoRecycler.adapter = adapter
 
         setupMerchantChips()
+        binding.chipActiveOnly.setOnCheckedChangeListener { _, _ -> reloadPromos() }
 
         binding.searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -117,7 +118,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun reloadPromos() {
         val query = binding.searchInput.text?.toString().orEmpty()
-        val items = app.repository.search(query, selectedMerchantId)
+        val activeOnly = binding.chipActiveOnly.isChecked
+        val items = app.repository.search(query, selectedMerchantId, activeOnly)
         adapter.submitList(items)
         binding.emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
     }

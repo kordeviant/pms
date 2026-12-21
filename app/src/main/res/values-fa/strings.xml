@@ -2,6 +2,7 @@
     <string name="app_name">PromoManagementSystem</string>
     <string name="search_hint">جستجوی شرکت یا کد (مثلاً اسنپ، دیجی‌کالا)…</string>
     <string name="filter_all">همه</string>
+    <string name="filter_active_only">فقط فعال</string>
     <string name="btn_scan_sms">اسکن پیامک‌ها</string>
     <string name="btn_settings">تنظیمات</string>
     <string name="btn_use_code">کپی و باز کردن</string>

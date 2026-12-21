@@ -18,7 +18,10 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Add diacritic/tatweel stripping (`اُکالا` -> `اکالا`), reversed percent (`%70`), million/short-Toman slang (`میلیون`, `م‌ت`, `تومانی`, `کف ۳م‌ت`), URL stripping before code extraction, bank-sender blocklist, and Shamsi/relative expiry dates.
 - [x] Update `merchants_ir.json` with verified device package names (`com.digikala.firebolt`, `com.okala`), verified sender shortcodes, and `snappfood`, `digipay`, `technolife`, `banimode`, `divar`.
 - [x] Verify end-to-end on real Android device (OnePlus Nord N10, `irDirectDebug`): 88 encrypted promos parsed from latest 500 SMS; zero crashes; AES-256-GCM ciphertext verified in `pms_encrypted.db`.
-- [ ] Improve scoring/extraction to prefer fixed code amounts over marketing banner hype (`تا ۹۹٪ تخفیف شگفت‌انگیز`).
+- [x] Implement lightweight offline temporal engine (`JalaliCalendar` + `ActiveWindowResolver`) resolving Jalali, Gregorian, weekday, and relative expiry dates relative to `receivedAtMs` (zero ML bloat).
+- [x] Wire `expires_at` index column (`DB_VERSION = 2` non-destructive migration), expiry-aware scoring, `Active only` filter chip, and remaining-time/expired card badges.
+- [x] Prefer fixed code amounts over marketing banner hype (`تا ۹۹٪ تخفیف شگفت‌انگیز`) and verify live on OnePlus (49/88 = 55% dates resolved; 47 expired filtered out cleanly).
+- [ ] Improve coverage for the remaining 45% unknown-date SMS patterns and handle `90%+` hype when no fixed amount exists.
 - [ ] Increase default inbox scan limit / add incremental paging + `WorkManager` background polling wired to `ForegroundAppWatcher`.
 - [ ] Optional migration of `:core-storage` from Keystore-AES SQLite to Room + SQLCipher if needed.
 

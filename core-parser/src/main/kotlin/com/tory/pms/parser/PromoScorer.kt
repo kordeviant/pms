@@ -28,6 +28,17 @@ class PromoScorer {
         val freshnessBonus = max(0.0, 30.0 - (ageHours / 24.0))
         s += freshnessBonus
 
+        // Active-window intelligence: strongly demote expired promos, boost expiring-soon active ones
+        val exp = promo.expiresAtMs
+        if (exp != null) {
+            val hoursLeft = (exp - nowMs) / 3_600_000.0
+            when {
+                hoursLeft < 0.0 -> s -= 200.0
+                hoursLeft <= 48.0 -> s += 15.0
+                else -> s += 5.0
+            }
+        }
+
         // Strong penalty for already-used codes
         if (promo.used) s -= 100.0
 

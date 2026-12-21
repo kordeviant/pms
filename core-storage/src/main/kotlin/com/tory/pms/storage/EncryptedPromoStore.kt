@@ -6,13 +6,14 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.tory.pms.parser.DigitNormalizer
 import com.tory.pms.parser.DiscountType
+import com.tory.pms.parser.ExpiryConfidence
 import com.tory.pms.parser.ParsedPromo
 import com.tory.pms.parser.PromoScorer
 import org.json.JSONObject
 
 /**
  * Local-only SQLite repository with AES-256-GCM encrypted promo payloads.
- * Raw SMS bodies are NEVER stored — only parsed discount metadata and SHA-256 dedup hash.
+ * Raw SMS bodies are NEVER stored — only parsed discount metadata, resolved expiry epoch, and SHA-256 dedup hash.
  */
 class EncryptedPromoStore(
     context: Context,
@@ -27,6 +28,7 @@ class EncryptedPromoStore(
                 $COL_MERCHANT_ID TEXT NOT NULL,
                 $COL_TARGET_PKG TEXT,
                 $COL_RECEIVED_AT INTEGER NOT NULL,
+                $COL_EXPIRES_AT INTEGER,
                 $COL_USED INTEGER NOT NULL DEFAULT 0,
                 $COL_SCORE REAL NOT NULL DEFAULT 0,
                 $COL_PAYLOAD_ENC TEXT NOT NULL
@@ -35,10 +37,14 @@ class EncryptedPromoStore(
         )
         db.execSQL("CREATE INDEX idx_promos_score ON $TABLE_PROMOS($COL_SCORE DESC)")
         db.execSQL("CREATE INDEX idx_promos_pkg ON $TABLE_PROMOS($COL_TARGET_PKG)")
+        db.execSQL("CREATE INDEX idx_promos_exp ON $TABLE_PROMOS($COL_EXPIRES_AT)")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Non-destructive migrations belong here for future versions.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE $TABLE_PROMOS ADD COLUMN $COL_EXPIRES_AT INTEGER")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_promos_exp ON $TABLE_PROMOS($COL_EXPIRES_AT)")
+        }
     }
 
     @Synchronized
@@ -56,9 +62,10 @@ class EncryptedPromoStore(
             if (cursor.moveToFirst()) cursor.getInt(0) == 1 else null
         }
 
+        val usedFlag = existing ?: promo.used
         val effectivePromo = promo.copy(
-            used = existing ?: promo.used,
-            score = scorer.score(promo.copy(used = existing ?: promo.used))
+            used = usedFlag,
+            score = scorer.score(promo.copy(used = usedFlag))
         )
 
         val cv = ContentValues().apply {
@@ -66,6 +73,11 @@ class EncryptedPromoStore(
             put(COL_MERCHANT_ID, effectivePromo.merchantId)
             put(COL_TARGET_PKG, effectivePromo.targetPackage)
             put(COL_RECEIVED_AT, effectivePromo.receivedAtMs)
+            if (effectivePromo.expiresAtMs != null) {
+                put(COL_EXPIRES_AT, effectivePromo.expiresAtMs)
+            } else {
+                putNull(COL_EXPIRES_AT)
+            }
             put(COL_USED, if (effectivePromo.used) 1 else 0)
             put(COL_SCORE, effectivePromo.score)
             put(COL_PAYLOAD_ENC, CryptoBox.encrypt(encodePayload(effectivePromo)))
@@ -97,7 +109,7 @@ class EncryptedPromoStore(
         val results = ArrayList<ParsedPromo>()
         db.query(
             TABLE_PROMOS,
-            arrayOf(COL_HASH, COL_MERCHANT_ID, COL_TARGET_PKG, COL_RECEIVED_AT, COL_USED, COL_SCORE, COL_PAYLOAD_ENC),
+            arrayOf(COL_HASH, COL_MERCHANT_ID, COL_TARGET_PKG, COL_RECEIVED_AT, COL_EXPIRES_AT, COL_USED, COL_SCORE, COL_PAYLOAD_ENC),
             null,
             null,
             null,
@@ -111,9 +123,10 @@ class EncryptedPromoStore(
                         merchantId = c.getString(1),
                         targetPkg = if (c.isNull(2)) null else c.getString(2),
                         receivedAt = c.getLong(3),
-                        used = c.getInt(4) == 1,
-                        score = c.getDouble(5),
-                        encryptedPayload = c.getString(6)
+                        expiresAt = if (c.isNull(4)) null else c.getLong(4),
+                        used = c.getInt(5) == 1,
+                        score = c.getDouble(6),
+                        encryptedPayload = c.getString(7)
                     )
                 }.getOrNull()
                 if (decoded != null) results.add(decoded)
@@ -122,24 +135,29 @@ class EncryptedPromoStore(
         return results
     }
 
-    override fun search(query: String, merchantFilterId: String?): List<ParsedPromo> {
+    override fun search(query: String, merchantFilterId: String?, activeOnly: Boolean): List<ParsedPromo> {
         val norm = DigitNormalizer.normalize(query).lowercase()
-        return getAllSorted().filter { promo ->
-            val merchantMatch = merchantFilterId.isNullOrBlank() || promo.merchantId == merchantFilterId
-            if (!merchantMatch) return@filter false
-            if (norm.isBlank()) return@filter true
-            promo.merchantName.lowercase().contains(norm) ||
-                DigitNormalizer.normalize(promo.merchantNameFa).lowercase().contains(norm) ||
-                promo.code.lowercase().contains(norm) ||
-                (promo.rawExpiryText?.lowercase()?.contains(norm) == true)
-        }
+        val nowMs = System.currentTimeMillis()
+        return getAllSorted()
+            .filter { promo ->
+                if (activeOnly && (!promo.isActive(nowMs) || promo.used)) return@filter false
+                val merchantMatch = merchantFilterId.isNullOrBlank() || promo.merchantId == merchantFilterId
+                if (!merchantMatch) return@filter false
+                if (norm.isBlank()) return@filter true
+                promo.merchantName.lowercase().contains(norm) ||
+                    DigitNormalizer.normalize(promo.merchantNameFa).lowercase().contains(norm) ||
+                    promo.code.lowercase().contains(norm) ||
+                    (promo.rawExpiryText?.lowercase()?.contains(norm) == true)
+            }
+            .sortedByDescending { scorer.score(it, nowMs) }
     }
 
     override fun findBestForPackage(packageName: String): ParsedPromo? {
         val target = packageName.lowercase()
-        return getAllSorted().firstOrNull { promo ->
-            !promo.used && promo.targetPackage?.lowercase() == target
-        }
+        val nowMs = System.currentTimeMillis()
+        return getAllSorted()
+            .filter { promo -> !promo.used && promo.isActive(nowMs) && promo.targetPackage?.lowercase() == target }
+            .maxByOrNull { scorer.score(it, nowMs) }
     }
 
     @Synchronized
@@ -174,6 +192,7 @@ class EncryptedPromoStore(
         put("discountType", p.discountType.name)
         put("discountValue", p.discountValue)
         put("currency", p.currency)
+        put("expiryConfidence", p.expiryConfidence.name)
         if (p.maxCap != null) put("maxCap", p.maxCap)
         if (p.minOrder != null) put("minOrder", p.minOrder)
         if (p.rawExpiryText != null) put("rawExpiryText", p.rawExpiryText)
@@ -184,6 +203,7 @@ class EncryptedPromoStore(
         merchantId: String,
         targetPkg: String?,
         receivedAt: Long,
+        expiresAt: Long?,
         used: Boolean,
         score: Double,
         encryptedPayload: String
@@ -191,6 +211,8 @@ class EncryptedPromoStore(
         val obj = JSONObject(CryptoBox.decrypt(encryptedPayload))
         val type = runCatching { DiscountType.valueOf(obj.optString("discountType", "UNKNOWN")) }
             .getOrDefault(DiscountType.UNKNOWN)
+        val confidence = runCatching { ExpiryConfidence.valueOf(obj.optString("expiryConfidence", "UNKNOWN")) }
+            .getOrDefault(ExpiryConfidence.UNKNOWN)
         return ParsedPromo(
             dedupHash = hash,
             merchantId = merchantId,
@@ -205,6 +227,8 @@ class EncryptedPromoStore(
             maxCap = if (obj.has("maxCap")) obj.optLong("maxCap") else null,
             minOrder = if (obj.has("minOrder")) obj.optLong("minOrder") else null,
             rawExpiryText = if (obj.has("rawExpiryText")) obj.optString("rawExpiryText") else null,
+            expiresAtMs = expiresAt,
+            expiryConfidence = confidence,
             receivedAtMs = receivedAt,
             used = used,
             score = score
@@ -213,12 +237,13 @@ class EncryptedPromoStore(
 
     companion object {
         private const val DB_NAME = "pms_encrypted.db"
-        private const val DB_VERSION = 1
+        private const val DB_VERSION = 2
         private const val TABLE_PROMOS = "promos"
         private const val COL_HASH = "dedup_hash"
         private const val COL_MERCHANT_ID = "merchant_id"
         private const val COL_TARGET_PKG = "target_pkg"
         private const val COL_RECEIVED_AT = "received_at"
+        private const val COL_EXPIRES_AT = "expires_at"
         private const val COL_USED = "used"
         private const val COL_SCORE = "score"
         private const val COL_PAYLOAD_ENC = "payload_enc"

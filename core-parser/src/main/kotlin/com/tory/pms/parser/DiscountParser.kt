@@ -85,11 +85,12 @@ class DiscountParser(
         val merchantNameFa = merchant?.displayNameFa ?: sender.ifBlank { "سایر" }
         val defaultCurrency = merchant?.defaultCurrency ?: "TOMAN"
 
-        // 4. Extract discount type, value, currency
+        // 4. Extract discount type, value, currency, and resolved active window
         val (type, value, currency) = extractDiscount(withoutUrls, lower, defaultCurrency)
         val maxCap = extractScaledAmount(maxCapRegex, withoutUrls)
         val minOrder = extractScaledAmount(minOrderRegex, withoutUrls)
-        val rawExpiry = expiryRegex.find(withoutUrls)?.groupValues?.getOrNull(1)?.trim()
+        val activeWindow = ActiveWindowResolver.resolve(withoutUrls, receivedAtMs)
+        val rawExpiry = activeWindow.rawText ?: expiryRegex.find(withoutUrls)?.groupValues?.getOrNull(1)?.trim()
 
         // 5. Privacy-first dedup hash (raw SMS body is discarded after parsing)
         val dedupHash = sha256("$merchantId|$code|$value|$type")
@@ -108,6 +109,8 @@ class DiscountParser(
             maxCap = maxCap,
             minOrder = minOrder,
             rawExpiryText = rawExpiry,
+            expiresAtMs = activeWindow.expiresAtMs,
+            expiryConfidence = activeWindow.confidence,
             receivedAtMs = receivedAtMs
         )
         return draft.copy(score = scorer.score(draft, nowMs))
@@ -145,11 +148,17 @@ class DiscountParser(
         lower: String,
         defaultCurrency: String
     ): Triple<DiscountType, Long, String> {
-        percentRegex.find(text)?.let { match ->
-            val pctStr = match.groupValues[1].ifBlank { match.groupValues[2] }
-            val pct = pctStr.toLongOrNull() ?: 0L
-            if (pct in 1..99) {
-                return Triple(DiscountType.PERCENT, pct, "%")
+        // Check for marketing banner hype like "تا 99% تخفیف شگفت‌انگیز" paired with a real fixed code amount
+        val hasAmazingSaleHype = lower.contains("شگفت انگیز") || lower.contains("شگفت‌انگیز") ||
+            Regex("""تا\s*9[0-9]\s*%""").containsMatchIn(text) || Regex("""%\s*9[0-9]""").containsMatchIn(text)
+
+        if (!hasAmazingSaleHype) {
+            percentRegex.find(text)?.let { match ->
+                val pctStr = match.groupValues[1].ifBlank { match.groupValues[2] }
+                val pct = pctStr.toLongOrNull() ?: 0L
+                if (pct in 1..99) {
+                    return Triple(DiscountType.PERCENT, pct, "%")
+                }
             }
         }
 
@@ -183,6 +192,15 @@ class DiscountParser(
             val k = match.groupValues[1].toLongOrNull() ?: 0L
             if (k in 10..5000) {
                 return Triple(DiscountType.FIXED_AMOUNT, k * 1000L, "TOMAN")
+            }
+        }
+
+        // If no fixed amount existed, fall back to the percentage token
+        percentRegex.find(text)?.let { match ->
+            val pctStr = match.groupValues[1].ifBlank { match.groupValues[2] }
+            val pct = pctStr.toLongOrNull() ?: 0L
+            if (pct in 1..99) {
+                return Triple(DiscountType.PERCENT, pct, "%")
             }
         }
 
