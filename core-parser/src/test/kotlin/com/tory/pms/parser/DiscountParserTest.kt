@@ -13,11 +13,21 @@ class DiscountParserTest {
         {
           "merchants": [
             {
+              "id": "snappfood",
+              "displayName": "Snappfood",
+              "displayNameFa": "اسنپ‌فود",
+              "packageNames": ["cab.snapp.snappfood"],
+              "senderPatterns": ["snappfood"],
+              "keywords": ["اسنپ‌فود", "اسنپ فود", "snappfood"],
+              "deepLink": "snappfood://",
+              "defaultCurrency": "TOMAN"
+            },
+            {
               "id": "snapp",
               "displayName": "Snapp",
               "displayNameFa": "اسنپ",
               "packageNames": ["cab.snapp.passenger"],
-              "senderPatterns": ["snapp", "10002000"],
+              "senderPatterns": ["snapp", "1000951"],
               "keywords": ["اسنپ", "snapp"],
               "deepLink": "snapp://",
               "defaultCurrency": "TOMAN"
@@ -26,8 +36,8 @@ class DiscountParserTest {
               "id": "digikala",
               "displayName": "Digikala",
               "displayNameFa": "دیجی‌کالا",
-              "packageNames": ["com.digikala"],
-              "senderPatterns": ["digikala"],
+              "packageNames": ["com.digikala.firebolt"],
+              "senderPatterns": ["digikala", "mydigikala", "5000333", "500036193"],
               "keywords": ["دیجی کالا", "دیجی‌کالا", "digikala"],
               "deepLink": "digikala://",
               "defaultCurrency": "TOMAN"
@@ -36,10 +46,20 @@ class DiscountParserTest {
               "id": "okala",
               "displayName": "Okala",
               "displayNameFa": "اکالا",
-              "packageNames": ["com.okala.app"],
-              "senderPatterns": ["okala"],
+              "packageNames": ["com.okala"],
+              "senderPatterns": ["okala", "200054595"],
               "keywords": ["اکالا", "okala"],
               "deepLink": "okala://",
+              "defaultCurrency": "TOMAN"
+            },
+            {
+              "id": "technolife",
+              "displayName": "TechnoLife",
+              "displayNameFa": "تکنولایف",
+              "packageNames": ["ir.technolife.app"],
+              "senderPatterns": ["technolife"],
+              "keywords": ["تکنولایف", "technolife"],
+              "deepLink": "technolife://",
               "defaultCurrency": "TOMAN"
             }
           ]
@@ -64,9 +84,49 @@ class DiscountParserTest {
     }
 
     @Test
+    fun parsesReversedPercentAndShamsiExpiry() {
+        val sms = "٪۷۰ تخفیف وانت اسنپ! تا سقف ۱۵۰ هزار تومن کد: VNT70A اعتبار: ۱۴ اردیبهشت i.snapp.co/abc لغو ۱۱"
+        val res = parser.parse("981000951", sms, nowMs, nowMs)
+        assertNotNull(res)
+        assertEquals("snapp", res!!.merchantId)
+        assertEquals("VNT70A", res.code)
+        assertEquals(DiscountType.PERCENT, res.discountType)
+        assertEquals(70L, res.discountValue)
+        assertEquals(150_000L, res.maxCap)
+        assertEquals("اعتبار: 14 اردیبهشت", res.rawExpiryText)
+    }
+
+    @Test
+    fun parsesOkalaWithPersianDiacritic() {
+        val sms = "۶۰ هزار تومان کد تخفیف اُکالا+ارسال رایگان کد: OK60FREE حداقل خرید ۱۰۰ تا ۳روز Okala.ir/y لغو۱۱"
+        val res = parser.parse("98200054595", sms, nowMs, nowMs)
+        assertNotNull(res)
+        assertEquals("okala", res!!.merchantId)
+        assertEquals("OK60FREE", res.code)
+        assertEquals(60_000L, res.discountValue)
+    }
+
+    @Test
+    fun parsesDigikalaMultiUseAndShortMillionSlang() {
+        val sms1 = "۱۲۰ هزار تومان تخفیف و ارسال رایگان کد دوبار مصرف ۶۰ تومانی: DGK2X60 فقط تا فردا سوپرمارکت دیجی‌کالا i.dgk.me/ab لغو:11"
+        val r1 = parser.parse("+98500036193", sms1, nowMs, nowMs)
+        assertNotNull(r1)
+        assertEquals("digikala", r1!!.merchantId)
+        assertEquals("DGK2X60", r1.code)
+        assertEquals(120_000L, r1.discountValue)
+
+        val sms2 = "پرفروش‌ها با ۵۰۰ تومن تخفیف کد TECH500 کف ۳م‌ت tech.ir/nk لغو 11"
+        val r2 = parser.parse("TechnoLife", sms2, nowMs, nowMs)
+        assertNotNull(r2)
+        assertEquals("technolife", r2!!.merchantId)
+        assertEquals("TECH500", r2.code)
+        assertEquals(3_000_000L, r2.minOrder)
+    }
+
+    @Test
     fun parsesFixedThousandTomanDigikalaPromo() {
         val sms = "دیجی‌کالا: ۱۰۰ هزار تومان تخفیف خرید اول، حداقل خرید ۳۰۰ هزار تومان. کد: DIGI100K"
-        val res = parser.parse("+98100055", sms, nowMs, nowMs)
+        val res = parser.parse("+985000333", sms, nowMs, nowMs)
         assertNotNull(res)
         assertEquals("digikala", res!!.merchantId)
         assertEquals("DIGI100K", res.code)
@@ -86,9 +146,9 @@ class DiscountParserTest {
     }
 
     @Test
-    fun rejectsOtpAndBankTransactions() {
+    fun rejectsOtpAndBankSenders() {
         assertNull(parser.parse("Snapp", "کد ورود به اسنپ: 482910", nowMs, nowMs))
-        assertNull(parser.parse("Bank", "برداشت مبلغ 500,000 ریال مانده 12,000,000 ریال", nowMs, nowMs))
+        assertNull(parser.parse("BankMelli", "تخفیف و برداشت مبلغ 500,000 ریال مانده 12,000,000 ریال کد: 1234", nowMs, nowMs))
         assertNull(parser.parse("Digikala", "Your verification code is 123456", nowMs, nowMs))
     }
 

@@ -16,6 +16,8 @@ object DigitNormalizer {
                 '٬', '،' -> sb.append(',')
                 '٫' -> sb.append('.')
                 '٪' -> sb.append('%')
+                // Strip Arabic/Persian diacritics (harakaat/tashkeel) and tatweel (e.g. اُکالا -> اکالا)
+                in '\u064B'..'\u065F', '\u0670', '\u0640' -> Unit
                 in zeroWidthChars -> sb.append(' ')
                 else -> sb.append(ch)
             }

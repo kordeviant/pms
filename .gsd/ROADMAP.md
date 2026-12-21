@@ -13,10 +13,13 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] GitHub Actions CI (`ci.yml` + `release.yml`) and `releases/apps.json` schema.
 - [x] Empirical verification: parser & ad-api unit tests, debug APK builds for both flavors, compile checks for all 4 ad adapters, merged-manifest check.
 
-## Phase 2 — Real Iran SMS Corpus & Parser Hardening (Next)
-- [ ] Collect anonymized real-world promo SMS corpus (Snapp, Snappfood, Digikala, Okala, Tapsi, Torob, Basalam, Filimo, Namava, etc.).
-- [ ] Add Jalali/Shamsi date parsing (`تا ۱۴۰۵/۱۰/۳۰`, `تا پایان آذر`, `فقط امروز`).
-- [ ] Tune merchant sender-ID matching and scoring weights; achieve >= 92% precision on labeled test corpus.
+## Phase 2 — Real Iran SMS Corpus & Parser Hardening (In Progress)
+- [x] Collect anonymized real-world promo SMS patterns from test device (27,468 inbox rows scanned locally; zero personal/bank/OTP data committed).
+- [x] Add diacritic/tatweel stripping (`اُکالا` -> `اکالا`), reversed percent (`%70`), million/short-Toman slang (`میلیون`, `م‌ت`, `تومانی`, `کف ۳م‌ت`), URL stripping before code extraction, bank-sender blocklist, and Shamsi/relative expiry dates.
+- [x] Update `merchants_ir.json` with verified device package names (`com.digikala.firebolt`, `com.okala`), verified sender shortcodes, and `snappfood`, `digipay`, `technolife`, `banimode`, `divar`.
+- [x] Verify end-to-end on real Android device (OnePlus Nord N10, `irDirectDebug`): 88 encrypted promos parsed from latest 500 SMS; zero crashes; AES-256-GCM ciphertext verified in `pms_encrypted.db`.
+- [ ] Improve scoring/extraction to prefer fixed code amounts over marketing banner hype (`تا ۹۹٪ تخفیف شگفت‌انگیز`).
+- [ ] Increase default inbox scan limit / add incremental paging + `WorkManager` background polling wired to `ForegroundAppWatcher`.
 - [ ] Optional migration of `:core-storage` from Keystore-AES SQLite to Room + SQLCipher if needed.
 
 ## Phase 3 — Real Ad SDK Integration & CI Secrets Wiring

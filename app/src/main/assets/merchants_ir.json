@@ -1,14 +1,25 @@
 {
   "country": "IR",
-  "version": 1,
+  "version": 2,
   "merchants": [
+    {
+      "id": "snappfood",
+      "displayName": "Snappfood",
+      "displayNameFa": "اسنپ‌فود",
+      "packageNames": ["cab.snapp.snappfood", "com.zoodfood.android.ui"],
+      "senderPatterns": ["snappfood"],
+      "keywords": ["اسنپ‌فود", "اسنپ فود", "snappfood"],
+      "deepLink": "snappfood://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
     {
       "id": "snapp",
       "displayName": "Snapp",
       "displayNameFa": "اسنپ",
-      "packageNames": ["cab.snapp.passenger", "cab.snapp.snappfood"],
-      "senderPatterns": ["snapp", "snappfood", "10002000"],
-      "keywords": ["اسنپ", "اسنپ‌فود", "اسنپ فود", "snapp"],
+      "packageNames": ["cab.snapp.passenger"],
+      "senderPatterns": ["snapp", "1000951", "10007107"],
+      "keywords": ["اسنپ", "اسنپ اکسپرس", "اسنپ مارکت", "snapp"],
       "deepLink": "snapp://",
       "affiliateTemplate": "",
       "defaultCurrency": "TOMAN"
@@ -17,10 +28,21 @@
       "id": "digikala",
       "displayName": "Digikala",
       "displayNameFa": "دیجی‌کالا",
-      "packageNames": ["com.digikala", "com.digikala.jet"],
-      "senderPatterns": ["digikala", "digikala jet"],
-      "keywords": ["دیجی‌کالا", "دیجی کالا", "دیجی‌جت", "digikala"],
+      "packageNames": ["com.digikala.firebolt", "com.digikala", "com.digikala.jet"],
+      "senderPatterns": ["digikala", "mydigikala", "5000333", "500033612", "500036193", "50003103"],
+      "keywords": ["دیجی‌کالا", "دیجی کالا", "دیجی‌جت", "دیجی‌کلاب", "digikala"],
       "deepLink": "digikala://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "digipay",
+      "displayName": "DigiPay",
+      "displayNameFa": "دیجی‌پی",
+      "packageNames": ["com.mydigipay.app.android"],
+      "senderPatterns": ["digipay", "5000353924"],
+      "keywords": ["دیجی‌پی", "دیجی پی", "digipay"],
+      "deepLink": "digipay://",
       "affiliateTemplate": "",
       "defaultCurrency": "TOMAN"
     },
@@ -28,8 +50,8 @@
       "id": "okala",
       "displayName": "Okala",
       "displayNameFa": "اکالا",
-      "packageNames": ["com.okala.app", "ir.okala.customer"],
-      "senderPatterns": ["okala"],
+      "packageNames": ["com.okala", "com.okala.app", "ir.okala.customer"],
+      "senderPatterns": ["okala", "200054595"],
       "keywords": ["اکالا", "افق کوروش", "okala"],
       "deepLink": "okala://",
       "affiliateTemplate": "",
@@ -40,9 +62,42 @@
       "displayName": "Tapsi",
       "displayNameFa": "تپسی",
       "packageNames": ["taxi.tap30.passenger"],
-      "senderPatterns": ["tapsi", "tap30"],
-      "keywords": ["تپسی", "tapsi", "tap30"],
+      "senderPatterns": ["tapsi", "tap30", "100041630400"],
+      "keywords": ["تپسی", "تپسی‌شاپ", "تپسی شاپ", "tapsi", "tap30"],
       "deepLink": "tapsi://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "basalam",
+      "displayName": "Basalam",
+      "displayNameFa": "باسلام",
+      "packageNames": ["com.basalam.app"],
+      "senderPatterns": ["basalam", "50003107500"],
+      "keywords": ["باسلام", "با سلام", "basalam"],
+      "deepLink": "basalam://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "technolife",
+      "displayName": "TechnoLife",
+      "displayNameFa": "تکنولایف",
+      "packageNames": ["ir.technolife.app"],
+      "senderPatterns": ["technolife"],
+      "keywords": ["تکنولایف", "technolife"],
+      "deepLink": "technolife://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "banimode",
+      "displayName": "Banimode",
+      "displayNameFa": "بانی‌مد",
+      "packageNames": ["com.banimode.app"],
+      "senderPatterns": ["banimode"],
+      "keywords": ["بانی‌مد", "بانی مد", "banimode"],
+      "deepLink": "banimode://",
       "affiliateTemplate": "",
       "defaultCurrency": "TOMAN"
     },
@@ -58,17 +113,6 @@
       "defaultCurrency": "TOMAN"
     },
     {
-      "id": "basalam",
-      "displayName": "Basalam",
-      "displayNameFa": "باسلام",
-      "packageNames": ["com.basalam.app"],
-      "senderPatterns": ["basalam"],
-      "keywords": ["باسلام", "با سلام", "basalam"],
-      "deepLink": "basalam://",
-      "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
-    },
-    {
       "id": "filimo",
       "displayName": "Filimo",
       "displayNameFa": "فیلیمو",
@@ -76,6 +120,17 @@
       "senderPatterns": ["filimo"],
       "keywords": ["فیلیمو", "filimo"],
       "deepLink": "filimo://",
+      "affiliateTemplate": "",
+      "defaultCurrency": "TOMAN"
+    },
+    {
+      "id": "divar",
+      "displayName": "Divar",
+      "displayNameFa": "دیوار",
+      "packageNames": ["ir.divar"],
+      "senderPatterns": ["divar"],
+      "keywords": ["دیوار", "divar"],
+      "deepLink": "divar://",
       "affiliateTemplate": "",
       "defaultCurrency": "TOMAN"
     }

@@ -11,38 +11,61 @@ class DiscountParser(
         "discount", "promo", "coupon", "voucher", "code", "off", "free delivery"
     )
 
+    private val bankSenderSignals = listOf(
+        "bank", "melli", "mellat", "saman", "pasargad", "parsian",
+        "tejarat", "sepah", "keshavarzi", "refah", "resalat", "shaparak", "wepod"
+    )
+
     private val nonPromoSignals = listOf(
         "رمز دوم", "رمز یکبار", "رمز پویا", "کد تایید", "کد ورود", "کد فعالسازی", "کد فعال سازی",
-        "برداشت", "واریز", "مانده", "موجودی",
+        "برداشت", "واریز", "مانده", "موجودی", "انتقال", "کارت به کارت", "شماره کارت", "قسط",
         "otp", "verification code", "one-time", "login code", "passcode", "security code", "debited", "credited"
     )
 
-    // Matches explicit code declarations in Persian/English
+    private val urlRegex = Regex("""(?:https?://)?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+/\S*""", RegexOption.IGNORE_CASE)
+
+    // Explicit Persian/English code labels including real Iranian multi-use & Digipay formats
     private val labeledCodePatterns = listOf(
-        Regex("""(?:کد\s*تخفیف|کدتخفیف|کد\s*هدیه|کوپن|کد|promo\s*code|discount\s*code|coupon\s*code|voucher|code)\s*[:：\-]?\s*([A-Za-z0-9][A-Za-z0-9\-_]{2,23})""", RegexOption.IGNORE_CASE),
+        Regex("""(?:کد\s*(?:تخفیف|هدیه|درگاه\s*دیجی\s*پی|[\d\s]+بار\s*مصرف(?:\s*[\d,]+\s*(?:هزار\s*)?(?:تومانی|تومان|تومن))?|دوبار\s*مصرف(?:\s*[\d,]+\s*(?:هزار\s*)?(?:تومانی|تومان|تومن))?|به\s*ترتیب[^:：]{0,40})|کدتخفیف|کوپن|\d+\s*کد\s*[\d,]+\s*(?:هزار\s*)?(?:تومانی|تومان|تومن)|با\s*کد|کد|promo\s*code|discount\s*code|coupon\s*code|voucher|code)\s*[:：\-]?\s*([A-Za-z0-9][A-Za-z0-9\-_]{2,23})""", RegexOption.IGNORE_CASE),
         Regex("""([A-Za-z0-9][A-Za-z0-9\-_]{3,19})\s*(?:کد\s*تخفیف)""", RegexOption.IGNORE_CASE)
     )
 
-    // Generic fallback token when promo signal exists (must mix letters+digits or be uppercase >=5 chars)
+    // Fallback uppercase token after URLs are stripped
     private val genericCodeToken = Regex("""\b([A-Z][A-Z0-9\-_]{3,19})\b""")
 
-    private val percentRegex = Regex("""(\d{1,2})\s*(?:%|درصد|percent)""", RegexOption.IGNORE_CASE)
-    private val thousandTomanRegex = Regex("""(\d{1,4})\s*(?:هزار|هزار\s*تومان|هزارتومان)""")
+    // Both LTR (40%) and RTL-reversed (%70) percentage forms
+    private val percentRegex = Regex("""(?:(\d{1,2})\s*(?:%|درصد|percent)|%\s*(\d{1,2}))""", RegexOption.IGNORE_CASE)
+
+    private val millionRegex = Regex("""(\d{1,3}(?:\.\d)?)\s*(?:میلیون(?:\s*تومان|\s*تومن)?|م\s*ت|م‌ت)""")
+    private val thousandTomanRegex = Regex("""(\d{1,4})\s*(?:هزار\s*تومان|هزار\s*تومن|هزارتومان|هزارتومن|هزار|تومانی)""")
     private val explicitAmountRegex = Regex("""([\d,]{3,12})\s*(تومان|تومن|ریال|aed|omr|usd|\$)""", RegexOption.IGNORE_CASE)
-    private val maxCapRegex = Regex("""(?:تا\s*سقف|سقف(?:\s*تخفیف)?|up\s*to)\s*([\d,]{1,12})\s*(هزار\s*تومان|هزار|تومان|تومن|ریال|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
-    private val minOrderRegex = Regex("""(?:حداقل\s*(?:خرید|سفارش)|سفارش\s*بالای|min(?:imum)?\s*order)\s*([\d,]{1,12})\s*(هزار\s*تومان|هزار|تومان|تومن|ریال|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
-    private val expiryRegex = Regex("""(تا\s*(?:پایان\s*\S+|ساعت\s*\d{1,2}(?::\d{2})?|تاریخ\s*[\d/]+|[\d/]{6,10}|امروز|فردا|امشب)|فقط\s*امروز|until\s+[A-Za-z0-9/\- ]{3,20})""", RegexOption.IGNORE_CASE)
+    private val shortThousandRegex = Regex("""(\d{2,4})\s*ت(?:\s|$|[^\p{L}])""")
+
+    private val maxCapRegex = Regex("""(?:تا\s*سقف|سقف(?:\s*تخفیف)?|up\s*to)\s*([\d,.]{1,12})\s*(میلیون|هزار\s*تومان|هزار\s*تومن|هزار|تومان|تومن|ریال|م\s*ت|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
+    private val minOrderRegex = Regex("""(?:حداقل\s*(?:خرید|سفارش)|کف(?:\s*(?:سبد(?:\s*خرید)?|خرید|سفارش))?|خرید\s*بالای|سفارش\s*بالای|سبد\s*بالا[ی]?|سبد|min(?:imum)?\s*order)\s*[:：]?\s*([\d,.]{1,12})\s*(میلیون|م\s*ت|م|هزار\s*تومان|هزار\s*تومن|هزار|تومان|تومن|ریال|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
+
+    private val shamsiMonths = "فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند"
+    private val expiryRegex = Regex(
+        """((?:اعتبار\s*[:：]?\s*(?:تا\s*)?(?:\d{1,2}\s*(?:$shamsiMonths)|\d{1,2}\s*روز|به\s*مدت\s*محدود))|(?:تا\s*(?:پایان\s*\S+|ساعت\s*\d{1,2}(?::\d{2})?|تاریخ\s*[\d/]+|[\d/]{6,10}|\d{1,2}\s*(?:$shamsiMonths)|\d{1,2}\s*روز|(?:شنبه|یکشنبه|دوشنبه|سه\s*شنبه|چهارشنبه|پنجشنبه|جمعه)(?:\s*شب)?|امروز|فردا(?:\s*شب)?|امشب))|(?:\d{1,2}\s*روز\s*مهلت\s*استفاده)|(?:فقط\s*امروز)|(?:فقط\s*تا\s*(?:امشب|فردا(?:\s*شب)?|چهارشنبه|شنبه))|(?:until\s+[A-Za-z0-9/\- ]{3,20}))""",
+        RegexOption.IGNORE_CASE
+    )
 
     private val codeStopWords = setOf(
         "HTTP", "HTTPS", "FREE", "SMS", "OTP", "OFF", "APP", "URL", "LINK",
         "WWW", "COM", "NET", "ORG", "INFO", "CLUB", "NOW", "NEW", "GET", "USE",
-        "SNAPP", "DIGIKALA", "OKALA", "TAPSI", "TOROB", "BASALAM", "TOMAN", "RIAL", "CODE", "PROMO"
+        "SNAPP", "SNAPPFOOD", "DIGIKALA", "DIGIPAY", "OKALA", "TAPSI", "TOROB",
+        "BASALAM", "TOMAN", "RIAL", "CODE", "PROMO", "ME", "IR", "CO", "LY", "EU",
+        "CANCEL", "OFF11", "BLACK", "FRIDAY", "SALE", "SHOP", "VIP"
     )
 
     fun parse(sender: String, rawBody: String, receivedAtMs: Long, nowMs: Long = receivedAtMs): ParsedPromo? {
         if (rawBody.isBlank()) return null
+        val senderLower = sender.lowercase().trim()
+        if (bankSenderSignals.any { senderLower.contains(it) }) return null
+
         val normalized = DigitNormalizer.normalize(rawBody)
-        val lower = normalized.lowercase()
+        val withoutUrls = urlRegex.replace(normalized, " ")
+        val lower = withoutUrls.lowercase()
 
         // 1. Must look like a promo, and must not look like OTP / banking alert
         val hasPromoSignal = promoSignals.any { lower.contains(it) }
@@ -52,8 +75,8 @@ class DiscountParser(
             return null
         }
 
-        // 2. Extract promo code (prefer labeled code, fall back to strong uppercase token)
-        val code = extractCode(normalized) ?: return null
+        // 2. Extract promo code from URL-stripped text so short links aren't mistaken for codes
+        val code = extractCode(withoutUrls) ?: return null
 
         // 3. Match merchant (sender ID first, then keywords)
         val merchant = catalog.matchMessage(sender, normalized)
@@ -63,10 +86,10 @@ class DiscountParser(
         val defaultCurrency = merchant?.defaultCurrency ?: "TOMAN"
 
         // 4. Extract discount type, value, currency
-        val (type, value, currency) = extractDiscount(normalized, lower, defaultCurrency)
-        val maxCap = extractScaledAmount(maxCapRegex, normalized)
-        val minOrder = extractScaledAmount(minOrderRegex, normalized)
-        val rawExpiry = expiryRegex.find(normalized)?.groupValues?.getOrNull(1)?.trim()
+        val (type, value, currency) = extractDiscount(withoutUrls, lower, defaultCurrency)
+        val maxCap = extractScaledAmount(maxCapRegex, withoutUrls)
+        val minOrder = extractScaledAmount(minOrderRegex, withoutUrls)
+        val rawExpiry = expiryRegex.find(withoutUrls)?.groupValues?.getOrNull(1)?.trim()
 
         // 5. Privacy-first dedup hash (raw SMS body is discarded after parsing)
         val dedupHash = sha256("$merchantId|$code|$value|$type")
@@ -90,14 +113,14 @@ class DiscountParser(
         return draft.copy(score = scorer.score(draft, nowMs))
     }
 
-    private fun extractCode(normalized: String): String? {
+    private fun extractCode(text: String): String? {
         for (pattern in labeledCodePatterns) {
-            pattern.findAll(normalized).forEach { match ->
+            pattern.findAll(text).forEach { match ->
                 val candidate = match.groupValues[1].trim().uppercase()
                 if (isValidCode(candidate)) return candidate
             }
         }
-        genericCodeToken.findAll(normalized).forEach { match ->
+        genericCodeToken.findAll(text).forEach { match ->
             val candidate = match.groupValues[1].trim().uppercase()
             val hasDigit = candidate.any { it.isDigit() }
             if (isValidCode(candidate) && (hasDigit || candidate.length >= 6)) {
@@ -110,30 +133,41 @@ class DiscountParser(
     private fun isValidCode(code: String): Boolean {
         if (code.length !in 3..24) return false
         if (code in codeStopWords) return false
-        if (code.all { it.isDigit() } && code.length <= 6) return false // likely OTP or percentage/price
+        if (code.startsWith("HTTP") || code.startsWith("WWW")) return false
+        if (code.all { it.isDigit() } && code.length <= 6) return false
+        // Skip "11" opt-out suffix (لغو 11)
+        if (code == "11L" || code == "11") return false
         return true
     }
 
     private fun extractDiscount(
-        normalized: String,
+        text: String,
         lower: String,
         defaultCurrency: String
     ): Triple<DiscountType, Long, String> {
-        percentRegex.find(normalized)?.let { match ->
-            val pct = match.groupValues[1].toLongOrNull() ?: 0L
+        percentRegex.find(text)?.let { match ->
+            val pctStr = match.groupValues[1].ifBlank { match.groupValues[2] }
+            val pct = pctStr.toLongOrNull() ?: 0L
             if (pct in 1..99) {
                 return Triple(DiscountType.PERCENT, pct, "%")
             }
         }
 
-        thousandTomanRegex.find(normalized)?.let { match ->
+        millionRegex.find(text)?.let { match ->
+            val mVal = match.groupValues[1].toDoubleOrNull() ?: 0.0
+            if (mVal > 0.0 && mVal <= 100.0) {
+                return Triple(DiscountType.FIXED_AMOUNT, (mVal * 1_000_000.0).toLong(), "TOMAN")
+            }
+        }
+
+        thousandTomanRegex.find(text)?.let { match ->
             val k = match.groupValues[1].toLongOrNull() ?: 0L
             if (k in 1..5000) {
                 return Triple(DiscountType.FIXED_AMOUNT, k * 1000L, "TOMAN")
             }
         }
 
-        explicitAmountRegex.find(normalized)?.let { match ->
+        explicitAmountRegex.find(text)?.let { match ->
             val amt = DigitNormalizer.stripNumberSeparators(match.groupValues[1]) ?: 0L
             val unitRaw = match.groupValues[2].uppercase()
             val currency = when {
@@ -145,6 +179,13 @@ class DiscountParser(
             if (amt > 0) return Triple(DiscountType.FIXED_AMOUNT, amt, currency)
         }
 
+        shortThousandRegex.find(text)?.let { match ->
+            val k = match.groupValues[1].toLongOrNull() ?: 0L
+            if (k in 10..5000) {
+                return Triple(DiscountType.FIXED_AMOUNT, k * 1000L, "TOMAN")
+            }
+        }
+
         if (lower.contains("ارسال رایگان") || lower.contains("پیک رایگان") || lower.contains("free delivery")) {
             return Triple(DiscountType.FREE_DELIVERY, 0L, defaultCurrency)
         }
@@ -152,11 +193,17 @@ class DiscountParser(
         return Triple(DiscountType.UNKNOWN, 0L, defaultCurrency)
     }
 
-    private fun extractScaledAmount(regex: Regex, normalized: String): Long? {
-        val m = regex.find(normalized) ?: return null
-        val num = DigitNormalizer.stripNumberSeparators(m.groupValues[1]) ?: return null
-        val unit = m.groupValues.getOrNull(2).orEmpty()
-        return if (unit.contains("هزار")) num * 1000L else num
+    private fun extractScaledAmount(regex: Regex, text: String): Long? {
+        val m = regex.find(text) ?: return null
+        val rawNum = m.groupValues[1]
+        val unit = m.groupValues.getOrNull(2).orEmpty().trim()
+        val numDouble = rawNum.replace(",", "").toDoubleOrNull() ?: return null
+        return when {
+            unit.contains("میلیون") || unit == "م" || unit.startsWith("م ") || unit == "م ت" ->
+                (numDouble * 1_000_000.0).toLong()
+            unit.contains("هزار") -> (numDouble * 1_000.0).toLong()
+            else -> numDouble.toLong()
+        }
     }
 
     companion object {
