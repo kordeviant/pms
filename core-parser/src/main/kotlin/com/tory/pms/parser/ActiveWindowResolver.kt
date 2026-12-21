@@ -57,7 +57,7 @@ object ActiveWindowResolver {
         "شنبه" to Calendar.SATURDAY
     )
 
-    private val timeOfDayRegex = Regex("""ساعت\s*(\d{1,2})(?::(\d{2}))?""")
+    private val timeOfDayRegex = Regex("""(?<!راس\s)ساعت\s*(\d{1,2})(?::(\d{2}))?""")
 
     // Explicit numeric Jalali/Gregorian: 1405/10/30, 05/10/30, 2026-12-31
     private val fullDateRegex = Regex(
@@ -70,11 +70,13 @@ object ActiveWindowResolver {
     )
 
     // Persian month-name: اعتبار: 14 اردیبهشت | تا 26 خرداد | تا پایان آذر
+    // Strict negative lookahead (?![\p{L}\u200c]) prevents matching "دی" inside "دیجی‌کالا", "تیر" inside "تیرماه", etc.
+    // Negative lookbehind prevents "ساعت 12 دیجی‌کالا" from being misread as a day-month date.
     private val jalaliNamedDayRegex = Regex(
-        """(?:تا\s*(?:تاریخ\s*)?|اعتبار\s*[:：]?\s*(?:تا\s*)?|فقط\s*تا\s*)?(\d{1,2})\s*($jalaliMonthsAlternation)(?:\s*(\d{2,4}))?"""
+        """(?<!ساعت\s)(?:تا\s*(?:تاریخ\s*)?|اعتبار\s*[:：]?\s*(?:تا\s*)?|فقط\s*تا\s*)(\d{1,2})\s*($jalaliMonthsAlternation)(?![\p{L}\u200c])(?:\s*(\d{2,4}))?"""
     )
     private val jalaliMonthEndRegex = Regex(
-        """(?:تا\s*)?(?:پایان|آخر)\s*(?:ماه\s*)?($jalaliMonthsAlternation)(?:\s*(\d{2,4}))?"""
+        """(?:تا\s*)?(?:پایان|آخر)\s*(?:ماه\s*)?($jalaliMonthsAlternation)(?![\p{L}\u200c])(?:\s*(\d{2,4}))?"""
     )
 
     // Gregorian named date: until 25 Dec | expires Dec 25, 2026
@@ -101,13 +103,29 @@ object ActiveWindowResolver {
 
     // Same-day / tomorrow / tonight
     private val dayAfterTomorrowRegex = Regex("""پس\s*فردا""")
-    private val tomorrowRegex = Regex("""(?:تا\s*)?فردا(?:\s*شب)?|tomorrow""", RegexOption.IGNORE_CASE)
-    private val todayRegex = Regex("""(?:فقط\s*)?(?:تا\s*)?(?:پایان\s*)?(?:امروز|امشب)|today\s*only|tonight""", RegexOption.IGNORE_CASE)
+    private val tomorrowRegex = Regex("""(?:تا\s*(?:\d{1,2}\s*شب\s*)?)?فردا(?:\s*شب)?|tomorrow""", RegexOption.IGNORE_CASE)
+    private val todayRegex = Regex("""(?:فقط\s*)?(?:تا\s*)?(?:پایان|آخر)?\s*(?:امروز|امشب|شب)|today\s*only|tonight""", RegexOption.IGNORE_CASE)
 
     fun resolve(
         normalizedText: String,
         receivedAtMs: Long,
         timeZone: TimeZone = defaultTimeZone
+    ): ActiveWindow {
+        val raw = resolveInternal(normalizedText, receivedAtMs, timeZone)
+        val exp = raw.expiresAtMs
+        // Sanity guard: promotional SMS codes are never valid for >180 days or before the SMS arrived
+        if (exp != null && (exp < receivedAtMs - 86_400_000L || exp > receivedAtMs + MAX_REASONABLE_TTL_MS)) {
+            return ActiveWindow(null, ExpiryConfidence.UNKNOWN, null)
+        }
+        return raw
+    }
+
+    private const val MAX_REASONABLE_TTL_MS: Long = 180L * 86_400_000L
+
+    private fun resolveInternal(
+        normalizedText: String,
+        receivedAtMs: Long,
+        timeZone: TimeZone
     ): ActiveWindow {
         val (overrideHour, overrideMin) = extractTimeOfDay(normalizedText)
         val recvCal = Calendar.getInstance(timeZone).apply { timeInMillis = receivedAtMs }

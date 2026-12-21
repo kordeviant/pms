@@ -68,7 +68,7 @@ object PromoIntelligence {
 
     private val genericDomains = setOf(
         "bit", "tinyurl", "is", "goo", "yun", "b2n", "l", "i", "go", "lnkd", "11l", "qr", "t", "wa", "s",
-        "adtrace", "adjust", "appmetrica", "onelink", "zaya", "tr"
+        "adtrace", "adjust", "appmetrica", "onelink", "zaya", "tr", "weurl", "u", "r", "link", "kutt"
     )
 
     private val domainSkipTlds = setOf("ir", "com", "co", "me", "net", "org", "app", "shop", "io", "eu", "ly")

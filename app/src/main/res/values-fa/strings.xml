@@ -16,6 +16,12 @@
     <string name="btn_mark_used">استفاده کردم</string>
     <string name="btn_undo_used">بازگردانی</string>
     <string name="status_used">استفاده‌شده</string>
+    <string name="status_unused">استفاده نشده</string>
+    <string name="dashboard_title">مجموع تخفیف‌های معتبر و استفاده‌نشده</string>
+    <string name="dashboard_count_fmt">%1$d کد فعال</string>
+    <string name="dashboard_value_fmt">%,d تومان</string>
+    <string name="dashboard_company_fmt">%1$s\n%2$d کد • %3$s</string>
+    <string name="tap_sms_short">متن پیام</string>
     <string name="language_label">زبان برنامه</string>
     <string name="lang_auto">خودکار</string>
     <string name="lang_fa">فارسی</string>

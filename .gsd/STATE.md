@@ -20,6 +20,8 @@
 - Added **on-demand original SMS viewer dialog** on promo card tap (`SmsInboxBridge.lookupOriginalMessage`): reads original SMS directly from device inbox (`irDirect`) with Jalali/Gregorian timestamp, sender, code, and `Copy & Open` button — **zero raw SMS text persisted in `pms_encrypted.db`**. Live-verified tapping `تکنولایف` card on OnePlus (`message_chars=162, found_original_sms=True`).
 - Upgraded `CryptoBox` to backward-compatible **envelope encryption** (`env1:` AES-256-GCM DEK wrapped once by Android Keystore). Live OnePlus benchmark: **297 promos/18s -> 3,030 promos/15s (~12.6x faster!)**.
 - Added battery-safe **`PromoWatcherService` + `BootCompletedReceiver`** (screen-on-only 4s polling, pauses on `SCREEN_OFF`, localized Persian high-priority promo notification). Live-verified on OnePlus: opening Digikala (`com.digikala.firebolt`) automatically fired `channel=pms_promo_alerts` (`importance=4`) with zero crashes.
+- Fixed Persian month word-boundary bug (`راس ساعت ۱۲ دیجی‌کالا` previously parsed as `12 دی`), added `14-day` freshness TTL on undated SMS (dropped fake **977 codes / 837M Toman** -> realistic active count!), added **180-day** sanity guard on resolved expiry timestamps, added **`weurl`** shortener filter.
+- Added **Active-Discount Analytics Dashboard** hero card (total valid unused Toman + count + interactive company breakdown strip), replaced button with clear **`CheckBox` (`استفاده نشده` / `استفاده‌شده`)**, and redesigned promo cards (`brand avatar circle`, semantic discount pills, dashed coupon-code container, clean spacing).
 
 ## Decisions Locked
 1. Single `applicationId` (`com.tory.pms`) across `irDirect` and `globalStore`.

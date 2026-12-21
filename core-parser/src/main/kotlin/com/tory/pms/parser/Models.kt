@@ -57,6 +57,14 @@ data class ParsedPromo(
     val used: Boolean = false,
     val score: Double = 0.0
 ) {
-    fun isActive(nowMs: Long = System.currentTimeMillis()): Boolean =
-        expiresAtMs == null || expiresAtMs >= nowMs
+    fun isActive(nowMs: Long = System.currentTimeMillis()): Boolean {
+        val exp = expiresAtMs
+        if (exp != null) return exp >= nowMs
+        // Undated promo SMS older than 14 days are overwhelmingly expired in practice
+        return (nowMs - receivedAtMs) <= UNKNOWN_EXPIRY_TTL_MS
+    }
+
+    companion object {
+        const val UNKNOWN_EXPIRY_TTL_MS: Long = 14L * 86_400_000L
+    }
 }

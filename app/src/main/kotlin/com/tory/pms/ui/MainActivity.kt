@@ -59,9 +59,9 @@ class MainActivity : AppCompatActivity() {
         adapter = PromoAdapter(
             onCardClick = { promo -> showOriginalSmsDialog(promo) },
             onUseClick = { promo -> handleUseCode(promo) },
-            onMarkUsedClick = { promo ->
+            onMarkUsedClick = { promo, isUsed ->
                 lifecycleScope.launch(Dispatchers.IO) {
-                    app.repository.markUsed(promo.dedupHash, !promo.used)
+                    app.repository.markUsed(promo.dedupHash, isUsed)
                     PromoEvents.notifyDataChanged()
                 }
             }
@@ -181,12 +181,107 @@ class MainActivity : AppCompatActivity() {
         val merchantId = selectedMerchantId
         reloadJob?.cancel()
         reloadJob = lifecycleScope.launch {
-            val items = withContext(Dispatchers.IO) {
-                app.repository.search(query, merchantId, activeOnly)
+            val (items, stats) = withContext(Dispatchers.IO) {
+                val all = app.repository.getAllSorted()
+                val nowMs = System.currentTimeMillis()
+                val activeUnused = all.filter { !it.used && it.isActive(nowMs) }
+                val normQuery = com.tory.pms.parser.DigitNormalizer.normalize(query).lowercase()
+                val filtered = all.filter { promo ->
+                    if (activeOnly && (!promo.isActive(nowMs) || promo.used)) return@filter false
+                    val merchantMatch = merchantId.isNullOrBlank() || promo.merchantId == merchantId
+                    if (!merchantMatch) return@filter false
+                    if (normQuery.isBlank()) return@filter true
+                    promo.merchantName.lowercase().contains(normQuery) ||
+                        com.tory.pms.parser.DigitNormalizer.normalize(promo.merchantNameFa).lowercase().contains(normQuery) ||
+                        promo.code.lowercase().contains(normQuery) ||
+                        (promo.rawExpiryText?.lowercase()?.contains(normQuery) == true)
+                }
+                filtered to computeDashboardStats(activeUnused)
             }
+            updateDashboard(stats)
             adapter.submitList(items)
             binding.emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         }
+    }
+
+    private data class CompanyStat(
+        val merchantId: String,
+        val label: String,
+        val count: Int,
+        val totalToman: Long
+    )
+
+    private data class DashboardStats(
+        val totalCount: Int,
+        val totalToman: Long,
+        val byCompany: List<CompanyStat>
+    )
+
+    private fun computeDashboardStats(activeUnused: List<ParsedPromo>): DashboardStats {
+        val isFa = LanguageManager.isPersian(this)
+        var totalToman = 0L
+        val grouped = activeUnused.groupBy { it.merchantId }
+        val companyStats = grouped.map { (id, list) ->
+            val sumToman = list.sumOf {
+                if (it.discountType == com.tory.pms.parser.DiscountType.FIXED_AMOUNT && it.currency == "TOMAN") {
+                    it.discountValue
+                } else 0L
+            }
+            totalToman += sumToman
+            val sample = list.first()
+            CompanyStat(
+                merchantId = id,
+                label = if (isFa) sample.merchantNameFa else sample.merchantName,
+                count = list.size,
+                totalToman = sumToman
+            )
+        }.sortedWith(compareByDescending<CompanyStat> { it.totalToman }.thenByDescending { it.count })
+        return DashboardStats(activeUnused.size, totalToman, companyStats)
+    }
+
+    private fun updateDashboard(stats: DashboardStats) {
+        val isFa = LanguageManager.isPersian(this)
+        binding.dashboardTotalValue.text = getString(R.string.dashboard_value_fmt, stats.totalToman)
+        binding.dashboardTotalCount.text = getString(R.string.dashboard_count_fmt, stats.totalCount)
+
+        val strip = binding.dashboardCompanyStrip
+        strip.removeAllViews()
+        val dp8 = (8 * resources.displayMetrics.density).toInt()
+        val dp10 = (10 * resources.displayMetrics.density).toInt()
+        val dp6 = (6 * resources.displayMetrics.density).toInt()
+
+        for (cs in stats.byCompany.take(10)) {
+            val shortVal = formatCompactAmount(cs.totalToman, isFa)
+            val tv = android.widget.TextView(this).apply {
+                text = getString(R.string.dashboard_company_fmt, cs.label, cs.count, shortVal)
+                setBackgroundResource(R.drawable.bg_stat_chip)
+                setTextColor(android.graphics.Color.WHITE)
+                textSize = 11.5f
+                setPadding(dp10, dp6, dp10, dp6)
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp8 }
+                setOnClickListener {
+                    selectedMerchantId = if (selectedMerchantId == cs.merchantId) null else cs.merchantId
+                    reloadPromos()
+                }
+            }
+            strip.addView(tv)
+        }
+    }
+
+    private fun formatCompactAmount(toman: Long, isFa: Boolean): String = when {
+        toman >= 1_000_000L -> {
+            val m = toman / 1_000_000.0
+            val num = if (m % 1.0 == 0.0) m.toInt().toString() else String.format(Locale.US, "%.1f", m)
+            if (isFa) "$num م ت" else "${num}M"
+        }
+        toman >= 1_000L -> {
+            val k = toman / 1_000L
+            if (isFa) "$k هزار ت" else "${k}K"
+        }
+        else -> if (isFa) "درصدی/سایر" else "Promo"
     }
 
     private fun showOriginalSmsDialog(promo: ParsedPromo) {

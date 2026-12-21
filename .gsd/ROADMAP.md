@@ -25,7 +25,9 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Zero-click automatic full + incremental delta sync (`SmsInboxBridge` + `PromoEvents` reactive feed + live progress bar); optional rescan moved to Settings.
 - [x] Performance boost for first-run 27k-SMS full scan: `CryptoBox` upgraded to backward-compatible envelope encryption (`env1:` software DEK wrapped once by Android Keystore) — live speedup from **297 -> 3,030 encrypted promos in 15s (~12.6x faster!)**.
 - [x] Battery-safe `PromoWatcherService` (`foregroundServiceType="specialUse"`, screen-on-only 4s polling, `BootCompletedReceiver`, localized Persian promo notification) — live-verified opening Digikala (`com.digikala.firebolt`) fires high-priority `pms_promo_alerts` notification!
-- [ ] Improve coverage for remaining ~40% unknown-date SMS patterns and handle `90%+` hype when no fixed amount exists.
+- [x] Fix Persian month word-boundary bug (`ساعت ۱۲ دیجی‌کالا` != `12 دی`), add 14-day undated freshness TTL + 180-day max expiry sanity guard.
+- [x] Add Active-Discount Analytics Dashboard (valid unused Toman total + company breakdown strip), `CheckBox` (`استفاده نشده`/`استفاده‌شده`), and modern coupon-style card redesign.
+- [ ] Improve coverage for remaining unknown-date SMS patterns and handle `90%+` hype when no fixed amount exists.
 - [ ] Optional migration of `:core-storage` from Keystore-AES SQLite to Room + SQLCipher if needed.
 
 ## Phase 3 — Real Ad SDK Integration & CI Secrets Wiring

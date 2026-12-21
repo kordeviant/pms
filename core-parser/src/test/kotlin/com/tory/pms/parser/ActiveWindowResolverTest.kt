@@ -94,6 +94,28 @@ class ActiveWindowResolverTest {
     }
 
     @Test
+    fun doesNotConfuseClockPlusDigikalaWithDeyMonth() {
+        // Real regression: "ساعت 12 دیجی‌کالا" previously matched "12 دی"!
+        val recv = epochTehran(2026, 11, 26, 21, 0)
+        val win = ActiveWindowResolver.resolve("راس ساعت 12 دیجی‌کالا باش کد: DGK500", recv, tehran)
+        assertNull(win.expiresAtMs)
+        assertEquals(ExpiryConfidence.UNKNOWN, win.confidence)
+
+        val endNight = ActiveWindowResolver.resolve("فقط تا آخر شب", recv, tehran)
+        assertEquals(ExpiryConfidence.SAME_DAY, endNight.confidence)
+        assertFalse(endNight.isActive(epochTehran(2026, 11, 27, 1, 0)))
+    }
+
+    @Test
+    fun rejectsUnreasonablyFarFutureExpiryDates() {
+        val recv = epochTehran(2026, 12, 21, 12, 0)
+        // 2-digit bogus year token like "تا 60/10/10" (1460 SH == 2081 AD) must be rejected
+        val bogus = ActiveWindowResolver.resolve("تخفیف تا 60/10/10", recv, tehran)
+        assertNull(bogus.expiresAtMs)
+        assertEquals(ExpiryConfidence.UNKNOWN, bogus.confidence)
+    }
+
+    @Test
     fun returnsUnknownWhenNoDateExists() {
         val win = ActiveWindowResolver.resolve("تخفیف ویژه برای شما", epochTehran(2026, 12, 21), tehran)
         assertNull(win.expiresAtMs)
