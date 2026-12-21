@@ -22,8 +22,10 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Wire `expires_at` index column (`DB_VERSION = 2` non-destructive migration), expiry-aware scoring, `Active only` filter chip, and remaining-time/expired card badges.
 - [x] Prefer fixed code amounts over marketing banner hype (`تا ۹۹٪ تخفیف شگفت‌انگیز`) and verify live on OnePlus (49/88 = 55% dates resolved; 47 expired filtered out cleanly).
 - [x] Body-first brand extraction (`MerchantCatalog.matchMessageDetailed` + `PromoIntelligence`): handles shared aggregator shortcodes, infers unknown brands from URL domains/Persian phrases (`other` dropped `12 -> 3` live), classifies `PromoCategory`, and extracts `freeDelivery`, `maxUses`, `scopeTags`.
-- [ ] Improve coverage for the remaining 45% unknown-date SMS patterns and handle `90%+` hype when no fixed amount exists.
-- [ ] Increase default inbox scan limit / add incremental paging + `WorkManager` background polling wired to `ForegroundAppWatcher`.
+- [x] Zero-click automatic full + incremental delta sync (`SmsInboxBridge` + `PromoEvents` reactive feed + live progress bar); optional rescan moved to Settings.
+- [ ] Performance boost for first-run 27k-SMS full scan: switch `CryptoBox` to envelope encryption (1 Keystore-wrapped DEK in memory) to avoid per-row Keystore IPC latency.
+- [ ] Add `WorkManager` / foreground-safe watcher scheduler for `ForegroundAppWatcher` (test live alert when opening Snapp/Digikala/Okala).
+- [ ] Improve coverage for remaining ~40% unknown-date SMS patterns and handle `90%+` hype when no fixed amount exists.
 - [ ] Optional migration of `:core-storage` from Keystore-AES SQLite to Room + SQLCipher if needed.
 
 ## Phase 3 — Real Ad SDK Integration & CI Secrets Wiring

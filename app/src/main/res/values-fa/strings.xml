@@ -3,8 +3,11 @@
     <string name="search_hint">جستجوی شرکت یا کد (مثلاً اسنپ، دیجی‌کالا)…</string>
     <string name="filter_all">همه</string>
     <string name="filter_active_only">فقط فعال</string>
-    <string name="btn_scan_sms">اسکن پیامک‌ها</string>
     <string name="btn_settings">تنظیمات</string>
+    <string name="grant_sms_access">اعطای دسترسی پیامک</string>
+    <string name="sync_progress_text">در حال تحلیل خودکار پیامک‌ها: %1$,d از %2$,d (%3$d کد پیدا شد)</string>
+    <string name="btn_rescan_all">تحلیل مجدد همه پیامک‌ها</string>
+    <string name="rescan_started">تحلیل مجدد پیامک‌ها در پس‌زمینه شروع شد…</string>
     <string name="btn_use_code">کپی و باز کردن</string>
     <string name="btn_mark_used">استفاده کردم</string>
     <string name="btn_undo_used">بازگردانی</string>
@@ -13,7 +16,7 @@
     <string name="lang_auto">خودکار</string>
     <string name="lang_fa">فارسی</string>
     <string name="lang_en">English</string>
-    <string name="empty_state">هنوز کد تخفیفی پیدا نشده.\nپیامک‌ها را اسکن کنید یا شنود اعلان‌ها را در تنظیمات فعال کنید.\nتمام تحلیل‌ها روی گوشی انجام می‌شود و هیچ پیامکی ارسال نمی‌شود.</string>
+    <string name="empty_state">هنوز کد تخفیف فعالی پیدا نشده.\nبرنامه پیامک‌ها را به‌صورت خودکار و محلی تحلیل می‌کند و هیچ پیامکی ارسال نمی‌شود.</string>
     <string name="settings_title">تنظیمات و حریم خصوصی</string>
     <string name="privacy_summary">کاملاً آفلاین و بدون سرور: متن پیامک‌ها هرگز ارسال یا ذخیره نمی‌شود. فقط اطلاعات کد تخفیف به شکل رمزنگاری‌شده و هش SHA-256 روی گوشی می‌ماند.</string>
     <string name="bg_alerts_label">هشدار هوشمند در پس‌زمینه (اعلان)</string>

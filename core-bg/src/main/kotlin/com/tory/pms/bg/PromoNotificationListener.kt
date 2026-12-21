@@ -34,7 +34,9 @@ class PromoNotificationListener : NotificationListenerService() {
         val parser = BgDeps.parserProvider?.invoke(applicationContext) ?: return
         val repo = BgDeps.repositoryProvider?.invoke(applicationContext) ?: return
         val parsed = parser.parse(sender, body, sbn.postTime) ?: return
-        repo.upsert(parsed)
+        if (repo.upsert(parsed)) {
+            com.tory.pms.storage.PromoEvents.notifyDataChanged()
+        }
     }
 
     companion object {

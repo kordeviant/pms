@@ -11,8 +11,13 @@ import com.tory.pms.parser.MerchantCatalog
 import com.tory.pms.storage.AppPreferences
 import com.tory.pms.storage.EncryptedPromoStore
 import com.tory.pms.storage.PromoRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 class PmsApplication : Application() {
+
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     lateinit var catalog: MerchantCatalog
         private set

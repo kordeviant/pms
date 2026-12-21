@@ -5,7 +5,7 @@ import com.tory.pms.PmsApplication
 
 /**
  * globalStore (Google Play compliant) implementation: NO READ_SMS access.
- * Relies on PromoNotificationListener from :core-bg instead.
+ * Incoming promo SMS are captured automatically via PromoNotificationListener in :core-bg.
  */
 object SmsInboxBridge {
     const val READ_SMS_PERMISSION: String = ""
@@ -13,5 +13,5 @@ object SmsInboxBridge {
 
     fun hasReadSmsPermission(context: Context): Boolean = false
 
-    fun scanInbox(app: PmsApplication, maxMessages: Int = 0): Int = 0
+    fun syncInbox(app: PmsApplication, forceFull: Boolean = false): Int = 0
 }

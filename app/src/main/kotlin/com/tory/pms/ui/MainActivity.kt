@@ -12,7 +12,9 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
 import com.tory.pms.PmsApplication
@@ -21,7 +23,9 @@ import com.tory.pms.ads.api.AdFormat
 import com.tory.pms.databinding.ActivityMainBinding
 import com.tory.pms.parser.ParsedPromo
 import com.tory.pms.sms.SmsInboxBridge
+import com.tory.pms.storage.PromoEvents
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -31,11 +35,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var app: PmsApplication
     private lateinit var adapter: PromoAdapter
     private var selectedMerchantId: String? = null
+    private var reloadJob: Job? = null
+    private var askedSmsOnce = false
 
     private val smsPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) runInboxScan()
+        updatePermissionPrompt()
+        if (granted) triggerAutoSync()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,8 +54,10 @@ class MainActivity : AppCompatActivity() {
         adapter = PromoAdapter(
             onUseClick = { promo -> handleUseCode(promo) },
             onMarkUsedClick = { promo ->
-                app.repository.markUsed(promo.dedupHash, !promo.used)
-                reloadPromos()
+                lifecycleScope.launch(Dispatchers.IO) {
+                    app.repository.markUsed(promo.dedupHash, !promo.used)
+                    PromoEvents.notifyDataChanged()
+                }
             }
         )
         binding.promoRecycler.layoutManager = LinearLayoutManager(this)
@@ -63,14 +72,11 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
-        binding.btnScan.setOnClickListener {
-            if (!SmsInboxBridge.isInboxScanSupported) {
-                Toast.makeText(this, R.string.scan_unavailable_store, Toast.LENGTH_LONG).show()
-                startActivity(Intent(this, SettingsActivity::class.java))
-            } else if (SmsInboxBridge.hasReadSmsPermission(this)) {
-                runInboxScan()
-            } else {
+        binding.btnGrantSms.setOnClickListener {
+            if (SmsInboxBridge.isInboxScanSupported) {
                 smsPermLauncher.launch(SmsInboxBridge.READ_SMS_PERMISSION)
+            } else {
+                startActivity(Intent(this, SettingsActivity::class.java))
             }
         }
 
@@ -78,12 +84,59 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+        observeEvents()
         reloadPromos()
     }
 
     override fun onResume() {
         super.onResume()
-        reloadPromos()
+        updatePermissionPrompt()
+        if (SmsInboxBridge.isInboxScanSupported) {
+            if (SmsInboxBridge.hasReadSmsPermission(this)) {
+                triggerAutoSync()
+            } else if (!askedSmsOnce) {
+                askedSmsOnce = true
+                smsPermLauncher.launch(SmsInboxBridge.READ_SMS_PERMISSION)
+            }
+        }
+    }
+
+    private fun observeEvents() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    PromoEvents.dataRevision.collect { reloadPromos() }
+                }
+                launch {
+                    PromoEvents.syncStatus.collect { status ->
+                        if (status.syncing && status.total > 0) {
+                            binding.syncBanner.visibility = View.VISIBLE
+                            binding.syncStatusText.text = getString(
+                                R.string.sync_progress_text,
+                                status.scanned,
+                                status.total,
+                                status.added
+                            )
+                            val pct = (status.scanned * 100 / status.total).coerceIn(0, 100)
+                            binding.syncProgress.progress = pct
+                        } else {
+                            binding.syncBanner.visibility = View.GONE
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun updatePermissionPrompt() {
+        val needsSms = SmsInboxBridge.isInboxScanSupported && !SmsInboxBridge.hasReadSmsPermission(this)
+        binding.btnGrantSms.visibility = if (needsSms) View.VISIBLE else View.GONE
+    }
+
+    private fun triggerAutoSync() {
+        app.appScope.launch {
+            SmsInboxBridge.syncInbox(app, forceFull = false)
+        }
     }
 
     private fun setupMerchantChips() {
@@ -118,18 +171,14 @@ class MainActivity : AppCompatActivity() {
     private fun reloadPromos() {
         val query = binding.searchInput.text?.toString().orEmpty()
         val activeOnly = binding.chipActiveOnly.isChecked
-        val items = app.repository.search(query, selectedMerchantId, activeOnly)
-        adapter.submitList(items)
-        binding.emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
-    }
-
-    private fun runInboxScan() {
-        lifecycleScope.launch {
-            val added = withContext(Dispatchers.IO) {
-                SmsInboxBridge.scanInbox(app)
+        val merchantId = selectedMerchantId
+        reloadJob?.cancel()
+        reloadJob = lifecycleScope.launch {
+            val items = withContext(Dispatchers.IO) {
+                app.repository.search(query, merchantId, activeOnly)
             }
-            Toast.makeText(this@MainActivity, getString(R.string.scan_done, added), Toast.LENGTH_SHORT).show()
-            reloadPromos()
+            adapter.submitList(items)
+            binding.emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         }
     }
 

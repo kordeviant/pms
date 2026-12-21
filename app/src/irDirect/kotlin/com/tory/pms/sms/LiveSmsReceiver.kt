@@ -24,8 +24,14 @@ class LiveSmsReceiver : BroadcastReceiver() {
             timestamp = sms.timestampMillis
             grouped.getOrPut(sender) { StringBuilder() }.append(sms.messageBody.orEmpty())
         }
+        var added = false
         for ((sender, bodyBuilder) in grouped) {
-            parser.parse(sender, bodyBuilder.toString(), timestamp)?.let { repo.upsert(it) }
+            parser.parse(sender, bodyBuilder.toString(), timestamp)?.let {
+                if (repo.upsert(it)) added = true
+            }
+        }
+        if (added) {
+            com.tory.pms.storage.PromoEvents.notifyDataChanged()
         }
     }
 }

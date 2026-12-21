@@ -90,13 +90,40 @@ class EncryptedPromoStore(
     }
 
     @Synchronized
+    override fun existingHashes(): Set<String> {
+        val set = HashSet<String>()
+        readableDatabase.rawQuery("SELECT $COL_HASH FROM $TABLE_PROMOS", null).use { c ->
+            while (c.moveToNext()) {
+                set.add(c.getString(0))
+            }
+        }
+        return set
+    }
+
+    @Synchronized
     override fun upsertAll(promos: List<ParsedPromo>): Int {
+        if (promos.isEmpty()) return 0
         var added = 0
+        val existing = existingHashes()
         val db = writableDatabase
         db.beginTransaction()
         try {
             for (p in promos) {
-                if (upsert(p)) added++
+                if (p.dedupHash in existing) continue
+                val effective = p.copy(score = scorer.score(p))
+                val cv = ContentValues().apply {
+                    put(COL_HASH, effective.dedupHash)
+                    put(COL_MERCHANT_ID, effective.merchantId)
+                    put(COL_TARGET_PKG, effective.targetPackage)
+                    put(COL_RECEIVED_AT, effective.receivedAtMs)
+                    if (effective.expiresAtMs != null) put(COL_EXPIRES_AT, effective.expiresAtMs) else putNull(COL_EXPIRES_AT)
+                    put(COL_USED, if (effective.used) 1 else 0)
+                    put(COL_SCORE, effective.score)
+                    put(COL_PAYLOAD_ENC, CryptoBox.encrypt(encodePayload(effective)))
+                }
+                if (db.insertWithOnConflict(TABLE_PROMOS, null, cv, SQLiteDatabase.CONFLICT_IGNORE) != -1L) {
+                    added++
+                }
             }
             db.setTransactionSuccessful()
         } finally {
