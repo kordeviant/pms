@@ -7,6 +7,18 @@ enum class DiscountType {
     UNKNOWN
 }
 
+enum class PromoCategory {
+    RIDE,
+    FOOD,
+    SUPERMARKET,
+    SHOPPING,
+    TRAVEL,
+    ENTERTAINMENT,
+    TELECOM,
+    FINTECH,
+    GENERAL
+}
+
 data class MerchantRule(
     val id: String,
     val displayName: String,
@@ -16,7 +28,8 @@ data class MerchantRule(
     val keywords: List<String>,
     val deepLink: String = "",
     val affiliateTemplate: String = "",
-    val defaultCurrency: String = "TOMAN"
+    val defaultCurrency: String = "TOMAN",
+    val defaultCategory: PromoCategory = PromoCategory.GENERAL
 )
 
 data class ParsedPromo(
@@ -35,6 +48,11 @@ data class ParsedPromo(
     val rawExpiryText: String?,
     val expiresAtMs: Long? = null,
     val expiryConfidence: ExpiryConfidence = ExpiryConfidence.UNKNOWN,
+    val category: PromoCategory = PromoCategory.GENERAL,
+    val freeDelivery: Boolean = false,
+    val maxUses: Int? = null,
+    val scopeTags: List<String> = emptyList(),
+    val brandSource: String = "unknown",
     val receivedAtMs: Long,
     val used: Boolean = false,
     val score: Double = 0.0

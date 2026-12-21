@@ -171,6 +171,41 @@ class DiscountParserTest {
     }
 
     @Test
+    fun extractsCompanyFromMessageBodyEvenWhenSharedShortcodeDiffers() {
+        // Sender 5000333 is listed on Digikala, but this message promotes Snappfood!
+        val sms = "۵۰ هزار تومان تخفیف سفارش غذا از اسنپ‌فود با ارسال رایگان! کد: FOOD50A دوبار مصرف فقط امروز"
+        val res = parser.parse("+985000333", sms, nowMs, nowMs)
+        assertNotNull(res)
+        assertEquals("snappfood", res!!.merchantId)
+        assertEquals(PromoCategory.FOOD, res.category)
+        assertTrue(res.freeDelivery)
+        assertEquals(2, res.maxUses)
+        assertTrue(res.scopeTags.contains("ارسال رایگان"))
+        assertTrue(res.scopeTags.contains("2 بار مصرف"))
+    }
+
+    @Test
+    fun infersUnknownBrandFromUrlDomainInsteadOfShortcode() {
+        val sms = "تخفیف ۱۵۰ هزار تومانی خرید کتاب! کد: BOOK150 تا ۳ روز fidibo.com/x9 لغو11"
+        val res = parser.parse("+982178761000", sms, nowMs, nowMs)
+        assertNotNull(res)
+        assertEquals("Fidibo", res!!.merchantName)
+        assertEquals("url_domain", res.brandSource)
+        assertEquals(PromoCategory.ENTERTAINMENT, res.category)
+    }
+
+    @Test
+    fun classifiesTravelAndSupermarketCategoriesAccurately() {
+        val flight = parser.parse("981000951", "۱۰۰ هزار تومان تخفیف بلیت پرواز داخلی با اسنپ! کد: FLY100A", nowMs, nowMs)!!
+        assertEquals("snapp", flight.merchantId)
+        assertEquals(PromoCategory.TRAVEL, flight.category)
+
+        val market = parser.parse("+985000333", "تخفیف سوپرمارکت دیجی‌کالا با ارسال رایگان کد: MKT40X", nowMs, nowMs)!!
+        assertEquals("digikala", market.merchantId)
+        assertEquals(PromoCategory.SUPERMARKET, market.category)
+    }
+
+    @Test
     fun scorerRanksHigherRecentDiscountFirst() {
         val hot = parser.parse("Snapp", "اسنپ ۵۰% تخفیف کد: HOT50", nowMs, nowMs)!!
         val oldSmall = parser.parse("Okala", "اکالا ۱۰% تخفیف کد: LOW10", nowMs - 10L * 86_400_000L, nowMs)!!

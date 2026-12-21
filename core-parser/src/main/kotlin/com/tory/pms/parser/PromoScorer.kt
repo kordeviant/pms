@@ -6,7 +6,11 @@ import kotlin.math.min
 class PromoScorer {
     fun score(promo: ParsedPromo, nowMs: Long = System.currentTimeMillis()): Double {
         var s = when (promo.discountType) {
-            DiscountType.PERCENT -> promo.discountValue.toDouble() * 1.4
+            DiscountType.PERCENT -> {
+                // Demote vague "90%..99% sale hype" when no cap/fixed code amount is confirmed
+                if (promo.discountValue >= 90L && promo.maxCap == null) 35.0
+                else promo.discountValue.toDouble() * 1.4
+            }
             DiscountType.FIXED_AMOUNT -> when (promo.currency) {
                 "TOMAN" -> min(120.0, promo.discountValue / 2500.0)
                 "RIAL" -> min(120.0, promo.discountValue / 25000.0)

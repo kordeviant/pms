@@ -8,7 +8,9 @@ import com.tory.pms.parser.DigitNormalizer
 import com.tory.pms.parser.DiscountType
 import com.tory.pms.parser.ExpiryConfidence
 import com.tory.pms.parser.ParsedPromo
+import com.tory.pms.parser.PromoCategory
 import com.tory.pms.parser.PromoScorer
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -193,6 +195,11 @@ class EncryptedPromoStore(
         put("discountValue", p.discountValue)
         put("currency", p.currency)
         put("expiryConfidence", p.expiryConfidence.name)
+        put("category", p.category.name)
+        put("freeDelivery", p.freeDelivery)
+        put("brandSource", p.brandSource)
+        if (p.maxUses != null) put("maxUses", p.maxUses)
+        if (p.scopeTags.isNotEmpty()) put("scopeTags", JSONArray(p.scopeTags))
         if (p.maxCap != null) put("maxCap", p.maxCap)
         if (p.minOrder != null) put("minOrder", p.minOrder)
         if (p.rawExpiryText != null) put("rawExpiryText", p.rawExpiryText)
@@ -213,6 +220,14 @@ class EncryptedPromoStore(
             .getOrDefault(DiscountType.UNKNOWN)
         val confidence = runCatching { ExpiryConfidence.valueOf(obj.optString("expiryConfidence", "UNKNOWN")) }
             .getOrDefault(ExpiryConfidence.UNKNOWN)
+        val category = runCatching { PromoCategory.valueOf(obj.optString("category", "GENERAL")) }
+            .getOrDefault(PromoCategory.GENERAL)
+        val tagsArr = obj.optJSONArray("scopeTags")
+        val scopeTags = if (tagsArr != null) {
+            (0 until tagsArr.length()).mapNotNull { tagsArr.optString(it).takeIf { s -> s.isNotBlank() } }
+        } else {
+            emptyList()
+        }
         return ParsedPromo(
             dedupHash = hash,
             merchantId = merchantId,
@@ -229,6 +244,11 @@ class EncryptedPromoStore(
             rawExpiryText = if (obj.has("rawExpiryText")) obj.optString("rawExpiryText") else null,
             expiresAtMs = expiresAt,
             expiryConfidence = confidence,
+            category = category,
+            freeDelivery = obj.optBoolean("freeDelivery", false),
+            maxUses = if (obj.has("maxUses")) obj.optInt("maxUses") else null,
+            scopeTags = scopeTags,
+            brandSource = obj.optString("brandSource", "unknown"),
             receivedAtMs = receivedAt,
             used = used,
             score = score

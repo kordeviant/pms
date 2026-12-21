@@ -1,6 +1,6 @@
 {
   "country": "IR",
-  "version": 2,
+  "version": 3,
   "merchants": [
     {
       "id": "snappfood",
@@ -8,10 +8,11 @@
       "displayNameFa": "اسنپ‌فود",
       "packageNames": ["cab.snapp.snappfood", "com.zoodfood.android.ui"],
       "senderPatterns": ["snappfood"],
-      "keywords": ["اسنپ‌فود", "اسنپ فود", "snappfood"],
+      "keywords": ["اسنپ‌فود", "اسنپ فود", "snappfood", "snpf"],
       "deepLink": "snappfood://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "FOOD"
     },
     {
       "id": "snapp",
@@ -22,7 +23,8 @@
       "keywords": ["اسنپ", "اسنپ اکسپرس", "اسنپ مارکت", "snapp"],
       "deepLink": "snapp://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "RIDE"
     },
     {
       "id": "digikala",
@@ -33,7 +35,8 @@
       "keywords": ["دیجی‌کالا", "دیجی کالا", "دیجی‌جت", "دیجی‌کلاب", "digikala"],
       "deepLink": "digikala://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "SHOPPING"
     },
     {
       "id": "digipay",
@@ -44,7 +47,8 @@
       "keywords": ["دیجی‌پی", "دیجی پی", "digipay"],
       "deepLink": "digipay://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "FINTECH"
     },
     {
       "id": "okala",
@@ -55,7 +59,8 @@
       "keywords": ["اکالا", "افق کوروش", "okala"],
       "deepLink": "okala://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "SUPERMARKET"
     },
     {
       "id": "tapsi",
@@ -66,7 +71,8 @@
       "keywords": ["تپسی", "تپسی‌شاپ", "تپسی شاپ", "tapsi", "tap30"],
       "deepLink": "tapsi://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "RIDE"
     },
     {
       "id": "basalam",
@@ -77,7 +83,8 @@
       "keywords": ["باسلام", "با سلام", "basalam"],
       "deepLink": "basalam://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "SHOPPING"
     },
     {
       "id": "technolife",
@@ -85,10 +92,11 @@
       "displayNameFa": "تکنولایف",
       "packageNames": ["ir.technolife.app"],
       "senderPatterns": ["technolife"],
-      "keywords": ["تکنولایف", "technolife"],
+      "keywords": ["تکنولایف", "technolife", "tchl"],
       "deepLink": "technolife://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "SHOPPING"
     },
     {
       "id": "banimode",
@@ -99,7 +107,8 @@
       "keywords": ["بانی‌مد", "بانی مد", "banimode"],
       "deepLink": "banimode://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "SHOPPING"
     },
     {
       "id": "torob",
@@ -110,7 +119,8 @@
       "keywords": ["ترب", "torob"],
       "deepLink": "torob://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "SHOPPING"
     },
     {
       "id": "filimo",
@@ -121,7 +131,8 @@
       "keywords": ["فیلیمو", "filimo"],
       "deepLink": "filimo://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "ENTERTAINMENT"
     },
     {
       "id": "divar",
@@ -132,7 +143,8 @@
       "keywords": ["دیوار", "divar"],
       "deepLink": "divar://",
       "affiliateTemplate": "",
-      "defaultCurrency": "TOMAN"
+      "defaultCurrency": "TOMAN",
+      "defaultCategory": "SHOPPING"
     }
   ]
 }

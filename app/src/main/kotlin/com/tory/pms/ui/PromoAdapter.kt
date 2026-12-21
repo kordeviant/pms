@@ -7,6 +7,7 @@ import com.tory.pms.R
 import com.tory.pms.databinding.ItemPromoBinding
 import com.tory.pms.parser.DiscountType
 import com.tory.pms.parser.ParsedPromo
+import com.tory.pms.parser.PromoCategory
 
 class PromoAdapter(
     private val onUseClick: (ParsedPromo) -> Unit,
@@ -38,7 +39,10 @@ class PromoAdapter(
             val nowMs = System.currentTimeMillis()
             val isActive = promo.isActive(nowMs)
 
-            b.merchantTitle.text = if (isFa) promo.merchantNameFa else promo.merchantName
+            val brand = if (isFa) promo.merchantNameFa else promo.merchantName
+            val catLabel = categoryLabel(promo.category, isFa)
+            b.merchantTitle.text = if (catLabel != null) "$brand · $catLabel" else brand
+
             b.discountBadge.text = when (promo.discountType) {
                 DiscountType.PERCENT -> if (isFa) "٪${promo.discountValue} تخفیف" else "${promo.discountValue}% OFF"
                 DiscountType.FIXED_AMOUNT -> {
@@ -55,6 +59,7 @@ class PromoAdapter(
                 statusText?.let { add(it) }
                 promo.maxCap?.let { add(if (isFa) "سقف %,d".format(it) else "Max %,d".format(it)) }
                 promo.minOrder?.let { add(if (isFa) "حداقل %,d".format(it) else "Min %,d".format(it)) }
+                promo.scopeTags.forEach { add(it) }
                 if (statusText == null && promo.rawExpiryText != null) add(promo.rawExpiryText!!)
             }
             b.metaText.text = metaParts.joinToString(" • ").ifEmpty {
@@ -65,6 +70,18 @@ class PromoAdapter(
             b.btnMarkUsed.text = ctx.getString(if (promo.used) R.string.btn_undo_used else R.string.btn_mark_used)
             b.btnUseCode.setOnClickListener { onUseClick(promo) }
             b.btnMarkUsed.setOnClickListener { onMarkUsedClick(promo) }
+        }
+
+        private fun categoryLabel(category: PromoCategory, isFa: Boolean): String? = when (category) {
+            PromoCategory.RIDE -> if (isFa) "سفر" else "Ride"
+            PromoCategory.FOOD -> if (isFa) "غذا" else "Food"
+            PromoCategory.SUPERMARKET -> if (isFa) "سوپرمارکت" else "Grocery"
+            PromoCategory.SHOPPING -> if (isFa) "خرید" else "Shopping"
+            PromoCategory.TRAVEL -> if (isFa) "بلیت و سفر" else "Travel"
+            PromoCategory.ENTERTAINMENT -> if (isFa) "سرگرمی" else "Media"
+            PromoCategory.TELECOM -> if (isFa) "اینترنت/موبایل" else "Telecom"
+            PromoCategory.FINTECH -> if (isFa) "مالی و اقساط" else "Fintech"
+            PromoCategory.GENERAL -> null
         }
 
         private fun formatExpiryStatus(expiresAtMs: Long?, nowMs: Long, isFa: Boolean): String? {

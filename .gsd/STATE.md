@@ -15,6 +15,7 @@
 - Live-verified on OnePlus Nord N10 (`BE2029`) via remote ADB tunnel: 88 promos parsed from latest 500 SMS -> **49/88 (55%) resolved exact expiry timestamps**, **47 expired automatically hidden**, **2 verified active (dated)** surfaced, zero crashes, `globalStore` manifest clean.
 - Fixed misleading `Used` button copy -> `Mark used` / `استفاده کردم` (and `Undo` / `بازگردانی` when marked, plus `✓ Used` badge); confirmed all 88 DB rows had `used = 0`.
 - Added `LanguageManager` smart auto-detection (`auto` default: system preferred locales -> enabled Persian keyboard IME -> `Asia/Tehran` timezone) + manual `Auto / فارسی / English` selector in Settings. Live-verified auto-switching to Persian RTL on the `en-US` OnePlus device with zero crashes.
+- Added body-first brand intelligence (`MerchantCatalog.matchMessageDetailed` + `PromoIntelligence`): message body overrides shared aggregator shortcodes, unknown brands inferred from URL domains or Persian phrases (`other` dropped from **12 -> 3** on live OnePlus scan!), promotion category classification (`RIDE`/`FOOD`/`SUPERMARKET`/`SHOPPING`/`TRAVEL`/`ENTERTAINMENT`/`TELECOM`/`FINTECH`), `freeDelivery`, `maxUses`, and `scopeTags`. Unit tests: **22/22 pass**.
 
 ## Decisions Locked
 1. Single `applicationId` (`com.tory.pms`) across `irDirect` and `globalStore`.

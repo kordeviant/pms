@@ -78,19 +78,49 @@ class DiscountParser(
         // 2. Extract promo code from URL-stripped text so short links aren't mistaken for codes
         val code = extractCode(withoutUrls) ?: return null
 
-        // 3. Match merchant (sender ID first, then keywords)
-        val merchant = catalog.matchMessage(sender, normalized)
-        val merchantId = merchant?.id ?: "other"
-        val merchantName = merchant?.displayName ?: sender.ifBlank { "Other" }
-        val merchantNameFa = merchant?.displayNameFa ?: sender.ifBlank { "سایر" }
+        // 3. Body-FIRST intelligent merchant extraction (shared shortcodes advertise multiple companies!)
+        val match = catalog.matchMessageDetailed(sender, normalized)
+        val merchant = match?.rule
+        val inferredBrand = if (merchant == null) PromoIntelligence.inferUnknownBrand(rawBody, withoutUrls) else null
+
+        val merchantId: String
+        val merchantName: String
+        val merchantNameFa: String
+        val brandSource: String
+        when {
+            merchant != null -> {
+                merchantId = merchant.id
+                merchantName = merchant.displayName
+                merchantNameFa = merchant.displayNameFa
+                brandSource = match.source
+            }
+            inferredBrand != null -> {
+                val (label, src) = inferredBrand
+                merchantId = "inferred:${label.lowercase().replace(" ", "_")}"
+                merchantName = label
+                merchantNameFa = label
+                brandSource = src
+            }
+            else -> {
+                merchantId = "other"
+                merchantName = sender.ifBlank { "Other" }
+                merchantNameFa = sender.ifBlank { "سایر" }
+                brandSource = "sender_fallback"
+            }
+        }
         val defaultCurrency = merchant?.defaultCurrency ?: "TOMAN"
 
-        // 4. Extract discount type, value, currency, and resolved active window
+        // 4. Extract discount type, value, currency, promo category, details, and active window
         val (type, value, currency) = extractDiscount(withoutUrls, lower, defaultCurrency)
         val maxCap = extractScaledAmount(maxCapRegex, withoutUrls)
         val minOrder = extractScaledAmount(minOrderRegex, withoutUrls)
         val activeWindow = ActiveWindowResolver.resolve(withoutUrls, receivedAtMs)
         val rawExpiry = activeWindow.rawText ?: expiryRegex.find(withoutUrls)?.groupValues?.getOrNull(1)?.trim()
+
+        val freeDelivery = PromoIntelligence.hasFreeDelivery(lower) || type == DiscountType.FREE_DELIVERY
+        val maxUses = PromoIntelligence.extractMaxUses(withoutUrls)
+        val scopeTags = PromoIntelligence.extractScopeTags(lower, freeDelivery, maxUses)
+        val category = PromoIntelligence.classifyCategory(lower, merchant?.defaultCategory ?: PromoCategory.GENERAL)
 
         // 5. Privacy-first dedup hash (raw SMS body is discarded after parsing)
         val dedupHash = sha256("$merchantId|$code|$value|$type")
@@ -111,6 +141,11 @@ class DiscountParser(
             rawExpiryText = rawExpiry,
             expiresAtMs = activeWindow.expiresAtMs,
             expiryConfidence = activeWindow.confidence,
+            category = category,
+            freeDelivery = freeDelivery,
+            maxUses = maxUses,
+            scopeTags = scopeTags,
+            brandSource = brandSource,
             receivedAtMs = receivedAtMs
         )
         return draft.copy(score = scorer.score(draft, nowMs))

@@ -59,8 +59,7 @@ object LanguageManager {
             val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.enabledInputMethodList.any { imi ->
                 imm.getEnabledInputMethodSubtypeList(imi, true).any { subtype ->
-                    subtype.locale.startsWith("fa", ignoreCase = true) ||
-                        subtype.languageTag.startsWith("fa", ignoreCase = true)
+                    subtype.languageTag.startsWith("fa", ignoreCase = true)
                 }
             }
         }.getOrDefault(false)

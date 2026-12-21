@@ -1,5 +1,11 @@
 package com.tory.pms.parser
 
+data class MerchantMatch(
+    val rule: MerchantRule,
+    val source: String,
+    val confidence: Int
+)
+
 class MerchantCatalog(val rules: List<MerchantRule>) {
 
     fun findByPackage(packageName: String): MerchantRule? {
@@ -9,19 +15,62 @@ class MerchantCatalog(val rules: List<MerchantRule>) {
 
     fun findById(id: String): MerchantRule? = rules.firstOrNull { it.id == id }
 
-    fun matchMessage(sender: String, normalizedBody: String): MerchantRule? {
+    /**
+     * Body-FIRST intelligent matching!
+     * Shared Iranian aggregator shortcodes (e.g. 5000xxx, 1000xxx, 2000xxx) promote many companies.
+     * Always prefer what the *individual message text* actually advertises over the sender number.
+     */
+    fun matchMessage(sender: String, normalizedBody: String): MerchantRule? =
+        matchMessageDetailed(sender, normalizedBody)?.rule
+
+    fun matchMessageDetailed(sender: String, normalizedBody: String): MerchantMatch? {
         val senderNorm = sender.lowercase().trim()
         val bodyLower = normalizedBody.lowercase()
+        val bodyCompact = bodyLower.replace(" ", "")
 
-        // 1. Prefer sender ID match first (highest precision)
-        rules.firstOrNull { rule ->
-            rule.senderPatterns.any { pat -> senderNorm.contains(pat.lowercase()) }
-        }?.let { return it }
+        var bestRule: MerchantRule? = null
+        var bestScore = 0
+        var bestSource = "unknown"
 
-        // 2. Fallback to keyword match inside normalized body
-        return rules.firstOrNull { rule ->
-            rule.keywords.any { kw -> bodyLower.contains(DigitNormalizer.normalize(kw).lowercase()) }
+        for (rule in rules) {
+            var score = 0
+            var bodyHitLen = 0
+            for (kw in rule.keywords) {
+                val kwNorm = DigitNormalizer.normalize(kw).lowercase()
+                val kwCompact = kwNorm.replace(" ", "")
+                val hit = bodyLower.contains(kwNorm) || (kwCompact.length >= 4 && bodyCompact.contains(kwCompact))
+                if (hit && kwNorm.length > bodyHitLen) {
+                    bodyHitLen = kwNorm.length
+                }
+            }
+            if (bodyHitLen > 0) {
+                // Strong body signal — longer/more-specific brand names beat generic prefixes
+                // (e.g. "اسنپ فود" beats "اسنپ", "دیجی پی" beats "دیجی")
+                score += 100 + bodyHitLen
+            }
+
+            val senderHit = rule.senderPatterns.any { pat ->
+                val p = pat.lowercase()
+                senderNorm.contains(p)
+            }
+            val senderIsNumericShortcode = senderNorm.replace("+", "").all { it.isDigit() }
+            if (senderHit) {
+                // Branded alphanumeric sender (e.g. SNAPPFOOD) is stronger than a shared numeric shortcode
+                score += if (senderIsNumericShortcode) 15 else 60
+            }
+
+            if (score > bestScore) {
+                bestScore = score
+                bestRule = rule
+                bestSource = when {
+                    bodyHitLen > 0 && senderHit -> "body+sender"
+                    bodyHitLen > 0 -> "body"
+                    else -> "sender"
+                }
+            }
         }
+
+        return bestRule?.let { MerchantMatch(it, bestSource, bestScore) }
     }
 
     fun allTrackedPackages(): Set<String> =
@@ -42,6 +91,9 @@ class MerchantCatalog(val rules: List<MerchantRule>) {
                 val deepLink = obj["deepLink"] as? String ?: ""
                 val affiliateTemplate = obj["affiliateTemplate"] as? String ?: ""
                 val defaultCurrency = obj["defaultCurrency"] as? String ?: "TOMAN"
+                val defaultCategory = (obj["defaultCategory"] as? String)
+                    ?.let { runCatching { PromoCategory.valueOf(it.uppercase()) }.getOrNull() }
+                    ?: PromoCategory.GENERAL
                 MerchantRule(
                     id = id,
                     displayName = displayName,
@@ -51,7 +103,8 @@ class MerchantCatalog(val rules: List<MerchantRule>) {
                     keywords = keywords,
                     deepLink = deepLink,
                     affiliateTemplate = affiliateTemplate,
-                    defaultCurrency = defaultCurrency
+                    defaultCurrency = defaultCurrency,
+                    defaultCategory = defaultCategory
                 )
             }
             return MerchantCatalog(rules)
