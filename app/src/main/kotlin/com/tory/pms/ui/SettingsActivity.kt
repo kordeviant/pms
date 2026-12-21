@@ -22,6 +22,20 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
         app = application as PmsApplication
 
+        when (app.prefs.languageMode) {
+            LanguageManager.MODE_FA -> binding.radioLangFa.isChecked = true
+            LanguageManager.MODE_EN -> binding.radioLangEn.isChecked = true
+            else -> binding.radioLangAuto.isChecked = true
+        }
+        binding.languageRadioGroup.setOnCheckedChangeListener { _, checkedId ->
+            val mode = when (checkedId) {
+                R.id.radioLangFa -> LanguageManager.MODE_FA
+                R.id.radioLangEn -> LanguageManager.MODE_EN
+                else -> LanguageManager.MODE_AUTO
+            }
+            LanguageManager.setMode(this, mode, app.prefs)
+        }
+
         binding.switchBgAlerts.isChecked = app.prefs.backgroundAlertsEnabled
         binding.switchBgAlerts.setOnCheckedChangeListener { _, isChecked ->
             app.prefs.backgroundAlertsEnabled = isChecked

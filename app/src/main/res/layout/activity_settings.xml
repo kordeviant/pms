@@ -28,6 +28,44 @@
             android:textColor="@color/pms_muted"
             android:textSize="13sp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/language_label"
+            android:textColor="@color/pms_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/languageRadioGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <RadioButton
+                android:id="@+id/radioLangAuto"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/lang_auto" />
+
+            <RadioButton
+                android:id="@+id/radioLangFa"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/lang_fa" />
+
+            <RadioButton
+                android:id="@+id/radioLangEn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/lang_en" />
+        </RadioGroup>
+
         <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/switchBgAlerts"
             android:layout_width="match_parent"

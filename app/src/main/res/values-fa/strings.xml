@@ -6,7 +6,13 @@
     <string name="btn_scan_sms">اسکن پیامک‌ها</string>
     <string name="btn_settings">تنظیمات</string>
     <string name="btn_use_code">کپی و باز کردن</string>
-    <string name="btn_mark_used">استفاده‌شده</string>
+    <string name="btn_mark_used">استفاده کردم</string>
+    <string name="btn_undo_used">بازگردانی</string>
+    <string name="status_used">استفاده‌شده</string>
+    <string name="language_label">زبان برنامه</string>
+    <string name="lang_auto">خودکار</string>
+    <string name="lang_fa">فارسی</string>
+    <string name="lang_en">English</string>
     <string name="empty_state">هنوز کد تخفیفی پیدا نشده.\nپیامک‌ها را اسکن کنید یا شنود اعلان‌ها را در تنظیمات فعال کنید.\nتمام تحلیل‌ها روی گوشی انجام می‌شود و هیچ پیامکی ارسال نمی‌شود.</string>
     <string name="settings_title">تنظیمات و حریم خصوصی</string>
     <string name="privacy_summary">کاملاً آفلاین و بدون سرور: متن پیامک‌ها هرگز ارسال یا ذخیره نمی‌شود. فقط اطلاعات کد تخفیف به شکل رمزنگاری‌شده و هش SHA-256 روی گوشی می‌ماند.</string>

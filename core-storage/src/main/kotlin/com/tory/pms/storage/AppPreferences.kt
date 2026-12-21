@@ -30,6 +30,11 @@ class AppPreferences(context: Context) {
         get() = prefs.getLong(KEY_LAST_SCAN_MS, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_SCAN_MS, value).apply()
 
+    /** "auto" | "fa" | "en" */
+    var languageMode: String
+        get() = prefs.getString(KEY_LANGUAGE_MODE, "auto") ?: "auto"
+        set(value) = prefs.edit().putString(KEY_LANGUAGE_MODE, value).apply()
+
     fun getLastAlertAtMs(merchantId: String): Long =
         prefs.getLong(KEY_LAST_ALERT_PREFIX + merchantId, 0L)
 
@@ -47,6 +52,7 @@ class AppPreferences(context: Context) {
         private const val KEY_MUTED_MERCHANTS = "muted_merchants"
         private const val KEY_LAST_AD_MS = "last_ad_shown_ms"
         private const val KEY_LAST_SCAN_MS = "last_inbox_scan_ms"
+        private const val KEY_LANGUAGE_MODE = "language_mode"
         private const val KEY_LAST_ALERT_PREFIX = "last_alert_"
     }
 }

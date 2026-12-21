@@ -3,10 +3,10 @@ package com.tory.pms.ui
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.tory.pms.R
 import com.tory.pms.databinding.ItemPromoBinding
 import com.tory.pms.parser.DiscountType
 import com.tory.pms.parser.ParsedPromo
-import java.util.Locale
 
 class PromoAdapter(
     private val onUseClick: (ParsedPromo) -> Unit,
@@ -33,31 +33,36 @@ class PromoAdapter(
 
     inner class Holder(private val b: ItemPromoBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(promo: ParsedPromo) {
-            val isFa = Locale.getDefault().language == "fa"
+            val ctx = b.root.context
+            val isFa = LanguageManager.isPersian(ctx)
             val nowMs = System.currentTimeMillis()
             val isActive = promo.isActive(nowMs)
 
             b.merchantTitle.text = if (isFa) promo.merchantNameFa else promo.merchantName
             b.discountBadge.text = when (promo.discountType) {
-                DiscountType.PERCENT -> "${promo.discountValue}% OFF"
-                DiscountType.FIXED_AMOUNT -> "%,d %s".format(promo.discountValue, promo.currency)
+                DiscountType.PERCENT -> if (isFa) "٪${promo.discountValue} تخفیف" else "${promo.discountValue}% OFF"
+                DiscountType.FIXED_AMOUNT -> {
+                    val unit = if (isFa && promo.currency == "TOMAN") "تومان" else promo.currency
+                    "%,d %s".format(promo.discountValue, unit)
+                }
                 DiscountType.FREE_DELIVERY -> if (isFa) "ارسال رایگان" else "FREE DELIVERY"
-                DiscountType.UNKNOWN -> "PROMO"
+                DiscountType.UNKNOWN -> if (isFa) "تخفیف" else "PROMO"
             }
 
             val statusText = formatExpiryStatus(promo.expiresAtMs, nowMs, isFa)
             val metaParts = buildList {
+                if (promo.used) add("✓ ${ctx.getString(R.string.status_used)}")
                 statusText?.let { add(it) }
                 promo.maxCap?.let { add(if (isFa) "سقف %,d".format(it) else "Max %,d".format(it)) }
                 promo.minOrder?.let { add(if (isFa) "حداقل %,d".format(it) else "Min %,d".format(it)) }
                 if (statusText == null && promo.rawExpiryText != null) add(promo.rawExpiryText!!)
-                if (promo.used) add(if (isFa) "استفاده‌شده" else "Used")
             }
             b.metaText.text = metaParts.joinToString(" • ").ifEmpty {
                 if (isFa) "تاریخ انقضا نامشخص" else "Expiry unknown"
             }
             b.codeText.text = promo.code
-            b.root.alpha = if (promo.used || !isActive) 0.50f else 1f
+            b.root.alpha = if (promo.used || !isActive) 0.55f else 1f
+            b.btnMarkUsed.text = ctx.getString(if (promo.used) R.string.btn_undo_used else R.string.btn_mark_used)
             b.btnUseCode.setOnClickListener { onUseClick(promo) }
             b.btnMarkUsed.setOnClickListener { onMarkUsedClick(promo) }
         }

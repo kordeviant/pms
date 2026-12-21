@@ -24,7 +24,6 @@ import com.tory.pms.sms.SmsInboxBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -88,7 +87,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupMerchantChips() {
-        val isFa = Locale.getDefault().language == "fa"
+        val isFa = LanguageManager.isPersian(this)
         val group = binding.merchantChipGroup
         group.removeAllViews()
 

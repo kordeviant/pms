@@ -13,6 +13,8 @@
 - `EncryptedPromoStore` upgraded to `DB_VERSION = 2` with non-destructive `expires_at` index column; `MainActivity` adds default-ON `Active only` filter chip and live remaining-time / `Expired` badges.
 - Fixed Digikala `تا ۹۹٪ تخفیف شگفت‌انگیز` hype override when a fixed code amount is present.
 - Live-verified on OnePlus Nord N10 (`BE2029`) via remote ADB tunnel: 88 promos parsed from latest 500 SMS -> **49/88 (55%) resolved exact expiry timestamps**, **47 expired automatically hidden**, **2 verified active (dated)** surfaced, zero crashes, `globalStore` manifest clean.
+- Fixed misleading `Used` button copy -> `Mark used` / `استفاده کردم` (and `Undo` / `بازگردانی` when marked, plus `✓ Used` badge); confirmed all 88 DB rows had `used = 0`.
+- Added `LanguageManager` smart auto-detection (`auto` default: system preferred locales -> enabled Persian keyboard IME -> `Asia/Tehran` timezone) + manual `Auto / فارسی / English` selector in Settings. Live-verified auto-switching to Persian RTL on the `en-US` OnePlus device with zero crashes.
 
 ## Decisions Locked
 1. Single `applicationId` (`com.tory.pms`) across `irDirect` and `globalStore`.

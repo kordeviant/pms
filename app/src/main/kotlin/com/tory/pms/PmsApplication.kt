@@ -34,6 +34,7 @@ class PmsApplication : Application() {
         parser = DiscountParser(catalog)
         repository = EncryptedPromoStore(this)
         prefs = AppPreferences(this)
+        com.tory.pms.ui.LanguageManager.apply(this, prefs)
 
         val adProvider = AdProviderFactory.create()
         adProvider.initialize(this, adConfig)
