@@ -16,14 +16,15 @@ sealed interface AdResult {
 data class AdRuntimeConfig(
     val showAds: Boolean = true,
     val timeoutMs: Long = 2_500L,
-    val minIntervalBetweenAdsSeconds: Long = 90L,
+    val minIntervalBetweenAdsSeconds: Long = 0L,
     val rewardedUnitId: String = "",
     val interstitialUnitId: String = "",
     val nativeUnitId: String = "",
     val houseAdEnabled: Boolean = true,
     val houseAdTitle: String = "Tory Super App",
     val houseAdSubtitle: String = "More privacy-first tools at tory.ir",
-    val houseAdUrl: String = "https://tory.ir"
+    val houseAdUrl: String = "https://tory.ir",
+    val houseAdCountdownSeconds: Int = 2
 )
 
 /**

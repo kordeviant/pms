@@ -35,6 +35,21 @@ class AppPreferences(context: Context) {
         get() = prefs.getString(KEY_LANGUAGE_MODE, "auto") ?: "auto"
         set(value) = prefs.edit().putString(KEY_LANGUAGE_MODE, value).apply()
 
+    var cachedAdConfigJson: String?
+        get() = prefs.getString(KEY_CACHED_AD_CONFIG, null)
+        set(value) = prefs.edit().putString(KEY_CACHED_AD_CONFIG, value).apply()
+
+    var unlockedPromoHashes: Set<String>
+        get() = prefs.getStringSet(KEY_UNLOCKED_HASHES, emptySet())?.toSet() ?: emptySet()
+        set(value) = prefs.edit().putStringSet(KEY_UNLOCKED_HASHES, value).apply()
+
+    fun isPromoUnlocked(hash: String): Boolean = hash in unlockedPromoHashes
+
+    fun markPromoUnlocked(hash: String) {
+        val next = unlockedPromoHashes.toMutableSet().apply { add(hash) }
+        unlockedPromoHashes = next
+    }
+
     fun getLastAlertAtMs(merchantId: String): Long =
         prefs.getLong(KEY_LAST_ALERT_PREFIX + merchantId, 0L)
 
@@ -53,6 +68,8 @@ class AppPreferences(context: Context) {
         private const val KEY_LAST_AD_MS = "last_ad_shown_ms"
         private const val KEY_LAST_SCAN_MS = "last_inbox_scan_ms"
         private const val KEY_LANGUAGE_MODE = "language_mode"
+        private const val KEY_CACHED_AD_CONFIG = "cached_ad_config_json"
+        private const val KEY_UNLOCKED_HASHES = "unlocked_promo_hashes"
         private const val KEY_LAST_ALERT_PREFIX = "last_alert_"
     }
 }

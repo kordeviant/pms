@@ -23,6 +23,14 @@
     <string name="dashboard_value_fmt">%,d Toman</string>
     <string name="dashboard_company_fmt">%1$s\n%2$d • %3$s</string>
     <string name="tap_sms_short">View SMS</string>
+    <string name="tap_reveal_ad">Watch ad to reveal</string>
+    <string name="btn_reveal_and_copy">Reveal &amp; Copy</string>
+    <string name="btn_ad_reveal_code">Watch ad &amp; reveal</string>
+    <string name="ad_label">SPONSORED</string>
+    <string name="ad_visit_sponsor">Visit</string>
+    <string name="ad_wait_fmt">Continue (%1$ds)</string>
+    <string name="ad_continue_unlock">Reveal code</string>
+    <string name="code_hidden_hint">(code hidden until ad completes)</string>
     <string name="language_label">App language</string>
     <string name="lang_auto">Auto</string>
     <string name="lang_fa">فارسی</string>

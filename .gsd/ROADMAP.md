@@ -32,10 +32,12 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [ ] Optional future ML upgrade: fine-tune a Persian DistilBERT/ONNX model on GPU and swap behind `OnDeviceAiModel` when a larger manually labeled corpus exists.
 - [ ] Optional migration of `:core-storage` from Keystore-AES SQLite to Room + SQLCipher if needed.
 
-## Phase 3 — Real Ad SDK Integration & CI Secrets Wiring
+## Phase 3 — Ad Gate UX, Remote Config & CI Secrets Wiring (In Progress)
+- [x] Gate **in-app code reveal, copy, and original SMS dialog** behind `AdGateController` (masked `XX••••` code box, redacted code inside SMS dialog until unlocked, persistent per-code unlock so re-copying the same code doesn't re-show ads).
+- [x] Add sleek countdown **House-Ad / Sponsor Dialog** (`dialog_house_ad.xml`) for `:ad-noop`, timeout, and Iran VPN no-fill fallback.
+- [x] Implement `RemoteAdConfigLoader` (fetches `ad-config.json` from `tory.ir` with local cache, zero SMS data sent) and `AppUpdateChecker` (`irDirect` `apps.json` + SHA-256 verifier).
 - [ ] Register `com.tory.pms` on Tapsell Plus + Adivery publisher panels and confirm direct-APK whitelisting.
 - [ ] Enable `-PenableTapsellSdk=true` / `-PenableAdiverySdk=true` real SDK bindings inside private CI release workflow.
-- [ ] Wire remote config JSON (`ad-config.json` on `tory.ir/releases/`) for `showAds`, `timeoutMs`, and house-ad cards.
 - [ ] Wire static affiliate/CPS deep-link template JSON (Effilio / merchant links) without touching SMS data.
 
 ## Phase 4 — `tory.ir` Release Hub & Direct APK Beta

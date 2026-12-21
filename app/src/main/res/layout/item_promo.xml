@@ -89,12 +89,16 @@
             android:textSize="12sp"
             android:visibility="gone" />
 
-        <!-- Row 3: Dashed coupon code box -->
+        <!-- Row 3: Dashed coupon code box (tapping reveals via ad gate) -->
         <LinearLayout
+            android:id="@+id/codeBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_coupon_code"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="12dp"
@@ -114,9 +118,10 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/codeHintText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/tap_sms_short"
+                android:text="@string/tap_reveal_ad"
                 android:textColor="@color/pms_muted"
                 android:textSize="11sp" />
         </LinearLayout>

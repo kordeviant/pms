@@ -15,7 +15,9 @@ import com.tory.pms.parser.PromoCategory
 import kotlin.math.abs
 
 class PromoAdapter(
+    private val isUnlocked: (String) -> Boolean,
     private val onCardClick: (ParsedPromo) -> Unit,
+    private val onRevealClick: (ParsedPromo) -> Unit,
     private val onUseClick: (ParsedPromo) -> Unit,
     private val onMarkUsedClick: (ParsedPromo, Boolean) -> Unit
 ) : RecyclerView.Adapter<PromoAdapter.Holder>() {
@@ -44,11 +46,11 @@ class PromoAdapter(
             val isFa = LanguageManager.isPersian(ctx)
             val nowMs = System.currentTimeMillis()
             val isActive = promo.isActive(nowMs)
+            val unlocked = isUnlocked(promo.dedupHash)
 
             val brand = if (isFa) promo.merchantNameFa else promo.merchantName
             b.merchantTitle.text = brand
 
-            // Brand color circle avatar
             val avatarChar = brand.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
             b.brandAvatar.text = avatarChar
             val avatarBg = (b.brandAvatar.background as? GradientDrawable)?.mutate() as? GradientDrawable
@@ -57,7 +59,6 @@ class PromoAdapter(
                 b.brandAvatar.background = avatarBg
             }
 
-            // Category + Expiry status line with semantic color
             val catLabel = categoryLabel(promo.category, isFa)
             val statusText = formatExpiryStatus(promo.expiresAtMs, nowMs, isFa)
             val subParts = buildList {
@@ -75,7 +76,6 @@ class PromoAdapter(
             }
             b.categoryAndExpiry.setTextColor(subColor)
 
-            // Semantic discount pill
             val pillBg = (b.discountBadge.background as? GradientDrawable)?.mutate() as? GradientDrawable
             when (promo.discountType) {
                 DiscountType.PERCENT -> {
@@ -102,7 +102,6 @@ class PromoAdapter(
             }
             if (pillBg != null) b.discountBadge.background = pillBg
 
-            // Optional detail tags (min order, max cap, free delivery, multi-use, scope)
             val metaParts = buildList {
                 promo.maxCap?.let { add(if (isFa) "سقف %,d ت".format(it) else "Max %,d".format(it)) }
                 promo.minOrder?.let { add(if (isFa) "حداقل خرید %,d ت".format(it) else "Min %,d".format(it)) }
@@ -115,10 +114,21 @@ class PromoAdapter(
                 b.metaText.visibility = View.GONE
             }
 
-            b.codeText.text = promo.code
+            // Ad-gated code box: mask code until user watches an ad / sponsor card
+            if (unlocked) {
+                b.codeText.text = promo.code
+                b.codeHintText.text = ctx.getString(R.string.tap_sms_short)
+                b.btnUseCode.text = ctx.getString(R.string.btn_use_code)
+                b.codeBox.setOnClickListener { onCardClick(promo) }
+            } else {
+                b.codeText.text = maskCode(promo.code)
+                b.codeHintText.text = ctx.getString(R.string.tap_reveal_ad)
+                b.btnUseCode.text = ctx.getString(R.string.btn_reveal_and_copy)
+                b.codeBox.setOnClickListener { onRevealClick(promo) }
+            }
+
             b.root.alpha = if (promo.used || !isActive) 0.58f else 1f
 
-            // Clear CheckBox: unchecked = Unused ("استفاده نشده"), checked = Used ("استفاده‌شده")
             b.cbUsed.setOnCheckedChangeListener(null)
             b.cbUsed.isChecked = promo.used
             b.cbUsed.text = ctx.getString(if (promo.used) R.string.status_used else R.string.status_unused)
@@ -131,6 +141,12 @@ class PromoAdapter(
 
             b.root.setOnClickListener { onCardClick(promo) }
             b.btnUseCode.setOnClickListener { onUseClick(promo) }
+        }
+
+        private fun maskCode(code: String): String {
+            if (code.length <= 2) return "••••"
+            val prefix = code.take(2)
+            return prefix + "•".repeat((code.length - 2).coerceIn(4, 8))
         }
 
         private fun brandColor(merchantId: String): Int = when (merchantId) {

@@ -1,8 +1,8 @@
 # GSD State — PromoManagementSystem
 
 - **Current Milestone:** M1 — Iran MVP & Multi-Flavor Open-Source Core
-- **Active Phase:** Phase 2 — Real Iran SMS Corpus & Parser Hardening
-- **Status:** ready
+- **Active Phase:** Phase 3 — Ad Gate UX, Remote Config & CI Secrets Wiring
+- **Status:** in_progress
 - **Last Updated:** 2026-12-21
 - **Application ID:** `com.tory.pms`
 - **Display Name:** `PromoManagementSystem`
@@ -23,6 +23,8 @@
 - Fixed Persian month word-boundary bug (`راس ساعت ۱۲ دیجی‌کالا` previously parsed as `12 دی`), added `14-day` freshness TTL on undated SMS (dropped fake **977 codes / 837M Toman** -> realistic active count!), added **180-day** sanity guard on resolved expiry timestamps, added **`weurl`** shortener filter.
 - Added **real on-device ML module (`:core-ai` + `ml/`)** — **136.4 KB INT8 quantized** hashed-ngram multinomial models (`is_promo`, `expiry_intent`, `category`) trained on 4,700 redacted SMS + synthetic seeds (`val_promo=99.32%`, `unseen_expiry=95.35%` INT8=FP32, `unseen_category=83.72%`). Pure-Kotlin runtime (`FeatureHasher` + `PromoAiEngine`), zero native `.so` bloat, Python↔Kotlin bit-parity verified (`26/26` tests pass). Live OnePlus expiry coverage jumped **`55% -> 67%` (1,231/1,824 in 15s)**, `active_now=3`, APK `6.7 MB`.
 - Added **full Light/Dark theme parity** (`values-night/colors.xml`, `values-night/themes.xml`, chip color selectors, explicit crisp white `btnUseCode` text), fixed **`تا ۱/۵ میلیون` -> `5 فروردین` (`94d`)** slash-decimal bug, expanded `maxCapRegex` (`تخفیف تا`, `حداکثر`, slash decimals like `1/5 میلیون`), and included capped `%` `maxCap` values in dashboard totals. Live-verified on dark-mode OnePlus: **`۱۰۰٬۰۰۰ تومان` (`۲ کد فعال`)**, Digikala shows **`سقف 100,000 ت • حداقل خرید 700,000 ت`**, **`28/28` unit tests pass**, zero crashes.
+- Redesigned header with custom coupon/tag vector logo (`ic_pms_tag`, `ic_pms_launcher`), localized brand title **`توری تخفیف` / `Tory Deals`**, and circular settings icon button (`ic_settings`).
+- Implemented **Phase 3 ad-gated code reveal & copy** (masked `XX••••` codes, redacted code inside SMS viewer dialog until unlocked, persistent per-code unlock, countdown **House-Ad Sponsor Dialog**), `RemoteAdConfigLoader` (read-only JSON config), and `AppUpdateChecker` (`irDirect` `apps.json` + SHA-256 verifier). Live-verified on OnePlus: tapping masked `codeBox` opens `تبلیغ حامی` -> countdown enables `نمایش کد`, `globalStore` manifest clean, zero crashes.
 - Added **Active-Discount Analytics Dashboard** hero card (total valid unused Toman + count + interactive company breakdown strip), replaced button with clear **`CheckBox` (`استفاده نشده` / `استفاده‌شده`)**, and redesigned promo cards (`brand avatar circle`, semantic discount pills, dashed coupon-code container, clean spacing).
 
 ## Decisions Locked

@@ -7,6 +7,7 @@ import com.tory.pms.ads.api.AdRuntimeConfig
 import com.tory.pms.ai.PromoAiEngine
 import com.tory.pms.bg.BgDeps
 import com.tory.pms.bg.PromoNotifier
+import com.tory.pms.config.RemoteAdConfigLoader
 import com.tory.pms.parser.DiscountParser
 import com.tory.pms.parser.MerchantCatalog
 import com.tory.pms.parser.OnDeviceAiModel
@@ -16,6 +17,7 @@ import com.tory.pms.storage.PromoRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class PmsApplication : Application() {
 
@@ -48,10 +50,18 @@ class PmsApplication : Application() {
         prefs = AppPreferences(this)
         com.tory.pms.ui.LanguageManager.apply(this, prefs)
 
+        adConfig = RemoteAdConfigLoader.loadCached(prefs)
         val adProvider = AdProviderFactory.create()
         adProvider.initialize(this, adConfig)
         adGate = AdGateController(adProvider).also {
             it.restoreLastShown(prefs.lastAdShownAtMs)
+        }
+        if (BuildConfig.AD_CONFIG_URL.isNotBlank()) {
+            appScope.launch {
+                val fresh = RemoteAdConfigLoader.fetchAndCache(BuildConfig.AD_CONFIG_URL, prefs)
+                adConfig = fresh
+                adProvider.initialize(this@PmsApplication, fresh)
+            }
         }
 
         BgDeps.catalogProvider = { catalog }

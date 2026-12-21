@@ -57,7 +57,13 @@ class MainActivity : AppCompatActivity() {
         app = application as PmsApplication
 
         adapter = PromoAdapter(
+            isUnlocked = { hash -> app.prefs.isPromoUnlocked(hash) },
             onCardClick = { promo -> showOriginalSmsDialog(promo) },
+            onRevealClick = { promo ->
+                ensureUnlockedThen(promo) {
+                    reloadPromos()
+                }
+            },
             onUseClick = { promo -> handleUseCode(promo) },
             onMarkUsedClick = { promo, isUsed ->
                 lifecycleScope.launch(Dispatchers.IO) {
@@ -304,23 +310,112 @@ class MainActivity : AppCompatActivity() {
 
     private fun showOriginalSmsDialog(promo: ParsedPromo) {
         val isFa = LanguageManager.isPersian(this)
+        val unlocked = app.prefs.isPromoUnlocked(promo.dedupHash)
         lifecycleScope.launch {
             val found = withContext(Dispatchers.IO) {
                 SmsInboxBridge.lookupOriginalMessage(this@MainActivity, promo.receivedAtMs, promo.code)
             }
             val dateStr = formatDate(promo.receivedAtMs, isFa)
             val senderLabel = found?.first ?: (if (isFa) promo.merchantNameFa else promo.merchantName)
-            val bodyText = found?.second ?: getString(R.string.sms_not_found)
-            val header = getString(R.string.sms_dialog_meta, senderLabel, dateStr, promo.code)
+            val shownCode = if (unlocked) promo.code else "••••••"
+            val rawBody = found?.second ?: getString(R.string.sms_not_found)
+            // Keep SMS dialog consistent with the ad gate: redact exact code until revealed via ad
+            val bodyText = if (unlocked || found == null) {
+                rawBody
+            } else {
+                rawBody.replace(promo.code, "••••••", ignoreCase = true) +
+                    "\n\n" + getString(R.string.code_hidden_hint)
+            }
+            val header = getString(R.string.sms_dialog_meta, senderLabel, dateStr, shownCode)
             val message = "$header\n\n$bodyText"
 
             MaterialAlertDialogBuilder(this@MainActivity)
                 .setTitle(if (isFa) promo.merchantNameFa else promo.merchantName)
                 .setMessage(message)
-                .setPositiveButton(R.string.btn_use_code) { _, _ -> handleUseCode(promo) }
+                .setPositiveButton(if (unlocked) R.string.btn_use_code else R.string.btn_ad_reveal_code) { _, _ ->
+                    if (unlocked) {
+                        copyAndOpen(promo)
+                    } else {
+                        ensureUnlockedThen(promo) {
+                            reloadPromos()
+                            showOriginalSmsDialog(promo)
+                        }
+                    }
+                }
                 .setNegativeButton(R.string.btn_close, null)
                 .show()
         }
+    }
+
+    private fun ensureUnlockedThen(promo: ParsedPromo, onUnlocked: () -> Unit) {
+        if (app.prefs.isPromoUnlocked(promo.dedupHash)) {
+            onUnlocked()
+            return
+        }
+        lifecycleScope.launch {
+            var needsHouseDialog = false
+            val res = app.adGate.requestGate(
+                activityContext = this@MainActivity,
+                config = app.adConfig,
+                preferredFormat = AdFormat.REWARDED,
+                onHouseAdFallback = { needsHouseDialog = true }
+            )
+            app.prefs.lastAdShownAtMs = app.adGate.currentLastShown()
+
+            if (res is com.tory.pms.ads.api.AdResult.RewardEarned ||
+                res is com.tory.pms.ads.api.AdResult.Shown
+            ) {
+                app.prefs.markPromoUnlocked(promo.dedupHash)
+                onUnlocked()
+            } else if (needsHouseDialog && app.adConfig.houseAdEnabled) {
+                showHouseAdDialog(promo, onUnlocked)
+            } else {
+                // ads_disabled or frequency_capped — never trap the user's own code
+                app.prefs.markPromoUnlocked(promo.dedupHash)
+                onUnlocked()
+            }
+        }
+    }
+
+    private fun showHouseAdDialog(promo: ParsedPromo, onComplete: () -> Unit) {
+        val view = layoutInflater.inflate(R.layout.dialog_house_ad, null)
+        val titleTv = view.findViewById<android.widget.TextView>(R.id.houseAdTitle)
+        val subTv = view.findViewById<android.widget.TextView>(R.id.houseAdSubtitle)
+        val progress = view.findViewById<com.google.android.material.progressindicator.LinearProgressIndicator>(R.id.houseAdProgress)
+        val btnVisit = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnHouseAdVisit)
+        val btnContinue = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnHouseAdContinue)
+
+        val cfg = app.adConfig
+        titleTv.text = cfg.houseAdTitle
+        subTv.text = cfg.houseAdSubtitle
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setView(view)
+            .setCancelable(false)
+            .create()
+
+        btnVisit.setOnClickListener {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(cfg.houseAdUrl))) }
+        }
+        btnContinue.setOnClickListener {
+            dialog.dismiss()
+            app.prefs.markPromoUnlocked(promo.dedupHash)
+            onComplete()
+        }
+
+        val totalSec = cfg.houseAdCountdownSeconds.coerceAtLeast(1)
+        lifecycleScope.launch {
+            for (remaining in totalSec downTo 1) {
+                btnContinue.text = getString(R.string.ad_wait_fmt, remaining)
+                progress.progress = ((totalSec - remaining) * 100) / totalSec
+                kotlinx.coroutines.delay(1_000L)
+            }
+            progress.progress = 100
+            btnContinue.text = getString(R.string.ad_continue_unlock)
+            btnContinue.isEnabled = true
+        }
+
+        dialog.show()
     }
 
     private fun formatDate(epochMs: Long, isFa: Boolean): String {
@@ -339,24 +434,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleUseCode(promo: ParsedPromo) {
-        lifecycleScope.launch {
-            // Policy-safe ad gate: always times out cleanly (2.5s) and never blocks the user's code.
-            app.adGate.requestGate(
-                activityContext = this@MainActivity,
-                config = app.adConfig,
-                preferredFormat = AdFormat.REWARDED,
-                onHouseAdFallback = {
-                    Toast.makeText(this@MainActivity, R.string.house_ad_fallback, Toast.LENGTH_SHORT).show()
-                }
-            )
-            app.prefs.lastAdShownAtMs = app.adGate.currentLastShown()
-
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("Promo Code", promo.code))
-            Toast.makeText(this@MainActivity, getString(R.string.copied_toast, promo.code), Toast.LENGTH_SHORT).show()
-
-            openMerchantApp(promo)
+        ensureUnlockedThen(promo) {
+            reloadPromos()
+            copyAndOpen(promo)
         }
+    }
+
+    private fun copyAndOpen(promo: ParsedPromo) {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("Promo Code", promo.code))
+        Toast.makeText(this@MainActivity, getString(R.string.copied_toast, promo.code), Toast.LENGTH_SHORT).show()
+        openMerchantApp(promo)
     }
 
     private fun openMerchantApp(promo: ParsedPromo) {
