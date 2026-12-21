@@ -147,6 +147,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/btn_use_code"
+                android:textColor="@color/pms_on_primary"
                 android:textSize="13sp"
                 app:backgroundTint="@color/pms_primary"
                 app:cornerRadius="12dp" />

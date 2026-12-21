@@ -65,8 +65,10 @@ object ActiveWindowResolver {
         RegexOption.IGNORE_CASE
     )
     // Short numeric Jalali month/day or day/month: تا 10/30 or تا 30/10
+    // Reject when followed by amount units so "تا 1/5 میلیون" is NEVER parsed as Farvardin 5!
     private val shortNumericDateRegex = Regex(
-        """(?:تا\s*(?:تاریخ\s*)?|اعتبار\s*[:：]?\s*(?:تا\s*)?)(\d{1,2})[/\-](\d{1,2})(?![/\-\d])"""
+        """(?:تا\s*(?:تاریخ\s*)?|اعتبار\s*[:：]?\s*(?:تا\s*)?)(\d{1,2})[/\-](\d{1,2})(?![/\-\d])(?!\s*(?:میلیون|هزار|تومان|تومن|ریال|م\s*ت|درصد|%|percent))""",
+        RegexOption.IGNORE_CASE
     )
 
     // Persian month-name: اعتبار: 14 اردیبهشت | تا 26 خرداد | تا پایان آذر

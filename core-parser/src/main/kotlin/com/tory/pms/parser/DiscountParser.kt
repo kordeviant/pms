@@ -42,8 +42,9 @@ class DiscountParser(
     private val explicitAmountRegex = Regex("""([\d,]{3,12})\s*(تومان|تومن|ریال|aed|omr|usd|\$)""", RegexOption.IGNORE_CASE)
     private val shortThousandRegex = Regex("""(\d{2,4})\s*ت(?:\s|$|[^\p{L}])""")
 
-    private val maxCapRegex = Regex("""(?:تا\s*سقف|سقف(?:\s*تخفیف)?|up\s*to)\s*([\d,.]{1,12})\s*(میلیون|هزار\s*تومان|هزار\s*تومن|هزار|تومان|تومن|ریال|م\s*ت|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
-    private val minOrderRegex = Regex("""(?:حداقل\s*(?:خرید|سفارش)|کف(?:\s*(?:سبد(?:\s*خرید)?|خرید|سفارش))?|خرید\s*بالای|سفارش\s*بالای|سبد\s*بالا[ی]?|سبد|min(?:imum)?\s*order)\s*[:：]?\s*([\d,.]{1,12})\s*(میلیون|م\s*ت|م|هزار\s*تومان|هزار\s*تومن|هزار|تومان|تومن|ریال|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
+    private val maxCapRegex = Regex("""(?:تا\s*سقف|سقف(?:\s*تخفیف)?|(?:تا\s*)?حداکثر(?:\s*تخفیف)?|تخفیف\s*تا|up\s*to)\s*([\d,./]{1,12})\s*(میلیون|هزار\s*تومان|هزار\s*تومن|هزار|تومان|تومن|ریال|م\s*ت|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
+    private val percentFallbackCapRegex = Regex("""تا\s*(\d{1,3}(?:[./]\d{1,2})?)\s*(میلیون|م\s*ت|هزار\s*تومان|هزار\s*تومن|هزار)(?:\s*تخفیف|\s|$|[^\p{L}])""", RegexOption.IGNORE_CASE)
+    private val minOrderRegex = Regex("""(?:حداقل\s*(?:خرید|سفارش)|کف(?:\s*(?:سبد(?:\s*خرید)?|خرید|سفارش))?|خرید\s*بالای|سفارش\s*بالای|سبد\s*بالا[ی]?|سبد|min(?:imum)?\s*order)\s*[:：]?\s*([\d,./]{1,12})\s*(میلیون|م\s*ت|م|هزار\s*تومان|هزار\s*تومن|هزار|تومان|تومن|ریال|aed|omr|usd)?""", RegexOption.IGNORE_CASE)
 
     private val shamsiMonths = "فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند"
     private val expiryRegex = Regex(
@@ -120,6 +121,7 @@ class DiscountParser(
         // 4. Extract discount type, value, currency, promo category, details, and active window
         val (type, value, currency) = extractDiscount(withoutUrls, lower, defaultCurrency)
         val maxCap = extractScaledAmount(maxCapRegex, withoutUrls)
+            ?: if (type == DiscountType.PERCENT) extractScaledAmount(percentFallbackCapRegex, withoutUrls) else null
         val minOrder = extractScaledAmount(minOrderRegex, withoutUrls)
         val ruleWindow = ActiveWindowResolver.resolve(withoutUrls, receivedAtMs)
         val activeWindow = when {
@@ -268,7 +270,9 @@ class DiscountParser(
         val m = regex.find(text) ?: return null
         val rawNum = m.groupValues[1]
         val unit = m.groupValues.getOrNull(2).orEmpty().trim()
-        val numDouble = rawNum.replace(",", "").toDoubleOrNull() ?: return null
+        // Support Persian slash decimals like "1/5 میلیون" -> 1.5
+        val normalizedNum = rawNum.replace(",", "").replace("/", ".")
+        val numDouble = normalizedNum.toDoubleOrNull() ?: return null
         return when {
             unit.contains("میلیون") || unit == "م" || unit.startsWith("م ") || unit == "م ت" ->
                 (numDouble * 1_000_000.0).toLong()

@@ -116,6 +116,15 @@ class ActiveWindowResolverTest {
     }
 
     @Test
+    fun doesNotConfuseSlashDecimalAmountWithShamsiDate() {
+        // Real regression: "تا ۱/۵ میلیون تخفیف" previously matched "1/5" as Farvardin 5!
+        val recv = epochTehran(2026, 11, 18, 15, 40)
+        val win = ActiveWindowResolver.resolve("۳۰٪ تخفیف تا ۱/۵ میلیون تخفیف مثبت سبز", recv, tehran)
+        assertNull(win.expiresAtMs)
+        assertEquals(ExpiryConfidence.UNKNOWN, win.confidence)
+    }
+
+    @Test
     fun returnsUnknownWhenNoDateExists() {
         val win = ActiveWindowResolver.resolve("تخفیف ویژه برای شما", epochTehran(2026, 12, 21), tehran)
         assertNull(win.expiresAtMs)

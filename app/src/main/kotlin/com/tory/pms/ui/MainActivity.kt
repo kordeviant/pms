@@ -151,10 +151,23 @@ class MainActivity : AppCompatActivity() {
         val group = binding.merchantChipGroup
         group.removeAllViews()
 
+        val bgColors = androidx.core.content.ContextCompat.getColorStateList(this, R.color.pms_chip_bg_selector)
+        val textColors = androidx.core.content.ContextCompat.getColorStateList(this, R.color.pms_chip_text_selector)
+        val strokeColor = androidx.core.content.ContextCompat.getColorStateList(this, R.color.pms_card_stroke)
+
+        fun styleChip(chip: Chip) {
+            chip.chipBackgroundColor = bgColors
+            chip.setTextColor(textColors)
+            chip.chipStrokeColor = strokeColor
+            chip.chipStrokeWidth = resources.displayMetrics.density
+            chip.checkedIconTint = androidx.core.content.ContextCompat.getColorStateList(this, R.color.pms_on_primary)
+        }
+
         val allChip = Chip(this).apply {
             text = getString(R.string.filter_all)
             isCheckable = true
             isChecked = true
+            styleChip(this)
             setOnClickListener {
                 selectedMerchantId = null
                 reloadPromos()
@@ -166,6 +179,7 @@ class MainActivity : AppCompatActivity() {
             val chip = Chip(this).apply {
                 text = if (isFa) rule.displayNameFa else rule.displayName
                 isCheckable = true
+                styleChip(this)
                 setOnClickListener {
                     selectedMerchantId = rule.id
                     reloadPromos()
@@ -222,10 +236,14 @@ class MainActivity : AppCompatActivity() {
         var totalToman = 0L
         val grouped = activeUnused.groupBy { it.merchantId }
         val companyStats = grouped.map { (id, list) ->
-            val sumToman = list.sumOf {
-                if (it.discountType == com.tory.pms.parser.DiscountType.FIXED_AMOUNT && it.currency == "TOMAN") {
-                    it.discountValue
-                } else 0L
+            val sumToman = list.sumOf { p ->
+                when {
+                    p.discountType == com.tory.pms.parser.DiscountType.FIXED_AMOUNT && p.currency == "TOMAN" ->
+                        p.discountValue
+                    p.discountType == com.tory.pms.parser.DiscountType.PERCENT && p.maxCap != null ->
+                        p.maxCap!!
+                    else -> 0L
+                }
             }
             totalToman += sumToman
             val sample = list.first()

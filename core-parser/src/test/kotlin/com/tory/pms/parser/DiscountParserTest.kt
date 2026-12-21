@@ -206,6 +206,25 @@ class DiscountParserTest {
     }
 
     @Test
+    fun extractsPercentMaxCapWithSlashDecimalAndWithoutSaqf() {
+        val sms1 = "۳۰٪ تخفیف محصولات داروخانه‌ای! تا ۱/۵ میلیون تخفیف کد درگاه دیجی‌پی: DGP30X"
+        val r1 = parser.parse("+985000353924", sms1, nowMs, nowMs)
+        assertNotNull(r1)
+        assertEquals(DiscountType.PERCENT, r1!!.discountType)
+        assertEquals(30L, r1.discountValue)
+        assertEquals(1_500_000L, r1.maxCap)
+        assertNull(r1.expiresAtMs)
+
+        val sms2 = "10 درصد تخفیف تا 100 هزار تومان با حداقل خرید 700 هزار تومان کد تخفیف شما : DGK10A"
+        val r2 = parser.parse("HAMRAHAVAL", sms2, nowMs, nowMs)
+        assertNotNull(r2)
+        assertEquals(DiscountType.PERCENT, r2!!.discountType)
+        assertEquals(10L, r2.discountValue)
+        assertEquals(100_000L, r2.maxCap)
+        assertEquals(700_000L, r2.minOrder)
+    }
+
+    @Test
     fun scorerRanksHigherRecentDiscountFirst() {
         val hot = parser.parse("Snapp", "اسنپ ۵۰% تخفیف کد: HOT50", nowMs, nowMs)!!
         val oldSmall = parser.parse("Okala", "اکالا ۱۰% تخفیف کد: LOW10", nowMs - 10L * 86_400_000L, nowMs)!!

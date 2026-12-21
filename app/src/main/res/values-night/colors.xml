@@ -1,0 +1,27 @@
+<resources>
+    <color name="pms_primary">#0F766E</color>
+    <color name="pms_primary_dark">#2DD4BF</color>
+    <color name="pms_primary_soft">#134E4A</color>
+    <color name="pms_accent">#FBBF24</color>
+    <color name="pms_bg">#0B1120</color>
+    <color name="pms_card">#162032</color>
+    <color name="pms_card_stroke">#2A3950</color>
+    <color name="pms_text">#F1F5F9</color>
+    <color name="pms_muted">#94A3B8</color>
+    <color name="pms_badge_bg">#422006</color>
+    <color name="pms_badge_text">#FCD34D</color>
+    <color name="pms_emerald_bg">#064E3B</color>
+    <color name="pms_emerald_text">#6EE7B7</color>
+    <color name="pms_rose_bg">#4C0519</color>
+    <color name="pms_rose_text">#FDA4AF</color>
+    <color name="pms_blue_bg">#172554</color>
+    <color name="pms_blue_text">#93C5FD</color>
+    <color name="pms_code_bg">#0F172A</color>
+    <color name="pms_code_stroke">#334155</color>
+    <color name="pms_hero_start">#0D9488</color>
+    <color name="pms_hero_end">#115E59</color>
+    <color name="pms_chip_bg">#1E293B</color>
+    <color name="pms_chip_bg_checked">#0F766E</color>
+    <color name="pms_chip_text">#E2E8F0</color>
+    <color name="pms_on_primary">#FFFFFF</color>
+</resources>

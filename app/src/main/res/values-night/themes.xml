@@ -1,0 +1,17 @@
+<resources>
+    <style name="Theme.PMS" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/pms_primary</item>
+        <item name="colorPrimaryDark">@color/pms_primary_dark</item>
+        <item name="colorOnPrimary">@color/pms_on_primary</item>
+        <item name="colorSecondary">@color/pms_accent</item>
+        <item name="android:windowBackground">@color/pms_bg</item>
+        <item name="android:statusBarColor">@color/pms_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/pms_bg</item>
+        <item name="colorSurface">@color/pms_card</item>
+        <item name="colorOnSurface">@color/pms_text</item>
+        <item name="colorSurfaceVariant">@color/pms_chip_bg</item>
+        <item name="colorOnSurfaceVariant">@color/pms_muted</item>
+        <item name="colorOutline">@color/pms_card_stroke</item>
+    </style>
+</resources>

@@ -176,7 +176,12 @@
                 android:layout_marginEnd="6dp"
                 android:checked="true"
                 android:checkable="true"
-                android:text="@string/filter_active_only" />
+                android:text="@string/filter_active_only"
+                android:textColor="@color/pms_chip_text_selector"
+                app:chipBackgroundColor="@color/pms_chip_bg_selector"
+                app:chipStrokeColor="@color/pms_card_stroke"
+                app:chipStrokeWidth="1dp"
+                app:checkedIconTint="@color/pms_on_primary" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/merchantChipGroup"

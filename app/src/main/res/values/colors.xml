@@ -20,4 +20,8 @@
     <color name="pms_code_stroke">#CBD5E1</color>
     <color name="pms_hero_start">#0F766E</color>
     <color name="pms_hero_end">#134E4A</color>
+    <color name="pms_chip_bg">#FFFFFF</color>
+    <color name="pms_chip_bg_checked">#0F766E</color>
+    <color name="pms_chip_text">#1E293B</color>
+    <color name="pms_on_primary">#FFFFFF</color>
 </resources>
