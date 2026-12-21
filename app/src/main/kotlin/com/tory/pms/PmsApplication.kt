@@ -54,5 +54,6 @@ class PmsApplication : Application() {
         BgDeps.launchActivityClassName = "com.tory.pms.ui.MainActivity"
 
         PromoNotifier.ensureChannel(this)
+        com.tory.pms.bg.PromoWatcherService.syncState(this)
     }
 }

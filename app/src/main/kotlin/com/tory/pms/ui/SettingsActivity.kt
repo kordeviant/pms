@@ -44,6 +44,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchBgAlerts.isChecked = app.prefs.backgroundAlertsEnabled
         binding.switchBgAlerts.setOnCheckedChangeListener { _, isChecked ->
             app.prefs.backgroundAlertsEnabled = isChecked
+            com.tory.pms.bg.PromoWatcherService.syncState(this)
         }
 
         binding.switchOverlay.isChecked = app.prefs.overlayBubbleEnabled
@@ -82,6 +83,11 @@ class SettingsActivity : AppCompatActivity() {
             BuildConfig.GIT_COMMIT,
             BuildConfig.AD_PROVIDER_ID
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.tory.pms.bg.PromoWatcherService.syncState(this)
     }
 
     private fun openOverlayPermissionSettings() {

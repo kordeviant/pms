@@ -59,17 +59,28 @@ object PromoNotifier {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val isFa = context.resources.configuration.locales.let { !it.isEmpty && it[0].language.equals("fa", ignoreCase = true) }
+        val brand = if (isFa) promo.merchantNameFa else promo.merchantName
         val headline = when (promo.discountType) {
-            DiscountType.PERCENT -> "${promo.discountValue}% off at ${promo.merchantName}"
-            DiscountType.FIXED_AMOUNT -> "${promo.discountValue} ${promo.currency} off at ${promo.merchantName}"
-            DiscountType.FREE_DELIVERY -> "Free delivery at ${promo.merchantName}"
-            DiscountType.UNKNOWN -> "Promo available for ${promo.merchantName}"
+            DiscountType.PERCENT -> if (isFa) "کد تخفیف ٪${promo.discountValue} $brand دارید" else "${promo.discountValue}% off at $brand"
+            DiscountType.FIXED_AMOUNT -> {
+                val unit = if (isFa && promo.currency == "TOMAN") "تومان" else promo.currency
+                if (isFa) "کد تخفیف %,d %s $brand دارید".format(promo.discountValue, unit)
+                else "%,d %s off at $brand".format(promo.discountValue, unit)
+            }
+            DiscountType.FREE_DELIVERY -> if (isFa) "کد ارسال رایگان $brand دارید" else "Free delivery at $brand"
+            DiscountType.UNKNOWN -> if (isFa) "کد تخفیف $brand دارید" else "Promo available for $brand"
+        }
+        val bodyText = if (isFa) {
+            "برای دیدن و کپی کردن کد تخفیف ذخیره شده لمس کنید"
+        } else {
+            "Tap to reveal & copy your saved SMS discount code"
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(headline)
-            .setContentText("Tap to reveal & copy your saved SMS discount code")
+            .setContentText(bodyText)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pi)

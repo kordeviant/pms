@@ -22,6 +22,10 @@ class EncryptedPromoStore(
     private val scorer: PromoScorer = PromoScorer()
 ) : SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION), PromoRepository {
 
+    init {
+        CryptoBox.init(context.applicationContext)
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """

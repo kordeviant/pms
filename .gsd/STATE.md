@@ -18,6 +18,8 @@
 - Added body-first brand intelligence (`MerchantCatalog.matchMessageDetailed` + `PromoIntelligence`): message body overrides shared aggregator shortcodes, unknown brands inferred from URL domains or Persian phrases (`other` dropped from **12 -> 3** on live OnePlus scan!), promotion category classification (`RIDE`/`FOOD`/`SUPERMARKET`/`SHOPPING`/`TRAVEL`/`ENTERTAINMENT`/`TELECOM`/`FINTECH`), `freeDelivery`, `maxUses`, and `scopeTags`. Unit tests: **22/22 pass**.
 - Replaced manual Scan button with **zero-click automatic full + incremental delta sync** (`SmsInboxBridge` + `PromoEvents` StateFlow): streams live batches (`500/batch`) with progress bar on first launch, syncs only `date > lastInboxScanAtMs` on subsequent opens, reacts instantly to `LiveSmsReceiver` / `PromoNotificationListener`, and keeps optional `Re-analyze all SMS` in Settings. Verified live on OnePlus 27,468-SMS inbox: **297 promos in 18s (177 dated = 60%, 173 expired auto-hidden, only 7 `other` = 2.3%)**, zero crashes.
 - Added **on-demand original SMS viewer dialog** on promo card tap (`SmsInboxBridge.lookupOriginalMessage`): reads original SMS directly from device inbox (`irDirect`) with Jalali/Gregorian timestamp, sender, code, and `Copy & Open` button — **zero raw SMS text persisted in `pms_encrypted.db`**. Live-verified tapping `تکنولایف` card on OnePlus (`message_chars=162, found_original_sms=True`).
+- Upgraded `CryptoBox` to backward-compatible **envelope encryption** (`env1:` AES-256-GCM DEK wrapped once by Android Keystore). Live OnePlus benchmark: **297 promos/18s -> 3,030 promos/15s (~12.6x faster!)**.
+- Added battery-safe **`PromoWatcherService` + `BootCompletedReceiver`** (screen-on-only 4s polling, pauses on `SCREEN_OFF`, localized Persian high-priority promo notification). Live-verified on OnePlus: opening Digikala (`com.digikala.firebolt`) automatically fired `channel=pms_promo_alerts` (`importance=4`) with zero crashes.
 
 ## Decisions Locked
 1. Single `applicationId` (`com.tory.pms`) across `irDirect` and `globalStore`.
@@ -29,7 +31,7 @@
 7. Git-based AI task management uses `.gsd/` + `AGENTS.md` + GitHub Actions/Issue templates.
 
 ## Next Action
-Continue Phase 2: expand inbox scan paging beyond 500, add `WorkManager` background polling for `ForegroundAppWatcher`, and cover additional expiry phrasing for the remaining 45% unknown-date SMS.
+Move to Phase 3 (real Tapsell Plus + Adivery SDK integration & CI secrets, remote `ad-config.json` + Effilio affiliate JSON) OR continue polishing Phase 2 (expand remaining unknown-date patterns + UI polish for inferred brands / `tory.ir` download page).
 
 ## Blockers / External Prerequisites (For Later Phases)
 - Phase 3: Tapsell Plus / Adivery direct-APK whitelisting + real CI secret values.

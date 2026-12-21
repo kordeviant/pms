@@ -97,6 +97,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updatePermissionPrompt()
+        com.tory.pms.bg.PromoWatcherService.syncState(this)
         if (SmsInboxBridge.isInboxScanSupported) {
             if (SmsInboxBridge.hasReadSmsPermission(this)) {
                 triggerAutoSync()
