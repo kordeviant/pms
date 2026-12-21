@@ -10,6 +10,7 @@ import com.tory.pms.parser.ParsedPromo
 import com.tory.pms.parser.PromoCategory
 
 class PromoAdapter(
+    private val onCardClick: (ParsedPromo) -> Unit,
     private val onUseClick: (ParsedPromo) -> Unit,
     private val onMarkUsedClick: (ParsedPromo) -> Unit
 ) : RecyclerView.Adapter<PromoAdapter.Holder>() {
@@ -68,6 +69,7 @@ class PromoAdapter(
             b.codeText.text = promo.code
             b.root.alpha = if (promo.used || !isActive) 0.55f else 1f
             b.btnMarkUsed.text = ctx.getString(if (promo.used) R.string.btn_undo_used else R.string.btn_mark_used)
+            b.root.setOnClickListener { onCardClick(promo) }
             b.btnUseCode.setOnClickListener { onUseClick(promo) }
             b.btnMarkUsed.setOnClickListener { onMarkUsedClick(promo) }
         }

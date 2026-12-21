@@ -8,6 +8,10 @@
     <string name="sync_progress_text">در حال تحلیل خودکار پیامک‌ها: %1$,d از %2$,d (%3$d کد پیدا شد)</string>
     <string name="btn_rescan_all">تحلیل مجدد همه پیامک‌ها</string>
     <string name="rescan_started">تحلیل مجدد پیامک‌ها در پس‌زمینه شروع شد…</string>
+    <string name="btn_close">بستن</string>
+    <string name="sms_not_found">متن اصلی پیامک در صندوق یافت نشد (یا در نسخه استور در دسترس نیست؛ این اپ متن خام پیامک‌ها را ذخیره نمی‌کند).</string>
+    <string name="sms_dialog_meta">فرستنده: %1$s  •  تاریخ: %2$s\nکد: %3$s</string>
+    <string name="tap_for_sms_hint">برای دیدن متن پیامک روی کارت بزنید</string>
     <string name="btn_use_code">کپی و باز کردن</string>
     <string name="btn_mark_used">استفاده کردم</string>
     <string name="btn_undo_used">بازگردانی</string>

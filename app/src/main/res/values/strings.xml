@@ -8,6 +8,10 @@
     <string name="sync_progress_text">Analyzing SMS automatically: %1$,d / %2$,d (%3$d found)</string>
     <string name="btn_rescan_all">Re-analyze all SMS</string>
     <string name="rescan_started">Re-analyzing all SMS in background…</string>
+    <string name="btn_close">Close</string>
+    <string name="sms_not_found">Original SMS was deleted or unavailable (no raw SMS text is stored by this app).</string>
+    <string name="sms_dialog_meta">From: %1$s  •  Date: %2$s\nCode: %3$s</string>
+    <string name="tap_for_sms_hint">Tap card to view original SMS</string>
     <string name="btn_use_code">Copy &amp; Open</string>
     <string name="btn_mark_used">Mark used</string>
     <string name="btn_undo_used">Undo</string>

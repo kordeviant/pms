@@ -33,6 +33,60 @@ object SmsInboxBridge {
         ContextCompat.checkSelfPermission(context, READ_SMS_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
     /**
+     * Looks up the original SMS body on-demand from the device inbox (never persisted in our DB!).
+     * Returns (sender, body) or null if deleted / permission missing.
+     */
+    fun lookupOriginalMessage(
+        context: Context,
+        receivedAtMs: Long,
+        codeHint: String = ""
+    ): Pair<String, String>? {
+        if (!hasReadSmsPermission(context)) return null
+        val projection = arrayOf(
+            Telephony.Sms.Inbox.ADDRESS,
+            Telephony.Sms.Inbox.BODY
+        )
+        // 1. Exact timestamp match (instant for inbox-synced promos)
+        runCatching {
+            context.contentResolver.query(
+                Telephony.Sms.Inbox.CONTENT_URI,
+                projection,
+                "${Telephony.Sms.Inbox.DATE} = ?",
+                arrayOf(receivedAtMs.toString()),
+                null
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val sender = c.getString(0).orEmpty()
+                    val body = c.getString(1).orEmpty()
+                    if (codeHint.isBlank() || body.contains(codeHint, ignoreCase = true)) {
+                        return sender to body
+                    }
+                }
+            }
+        }
+        // 2. Fallback ±5s window (covers LiveSmsReceiver timestamp drift)
+        return runCatching {
+            context.contentResolver.query(
+                Telephony.Sms.Inbox.CONTENT_URI,
+                projection,
+                "${Telephony.Sms.Inbox.DATE} BETWEEN ? AND ?",
+                arrayOf((receivedAtMs - 5_000L).toString(), (receivedAtMs + 5_000L).toString()),
+                "${Telephony.Sms.Inbox.DATE} DESC"
+            )?.use { c ->
+                var first: Pair<String, String>? = null
+                while (c.moveToNext()) {
+                    val pair = c.getString(0).orEmpty() to c.getString(1).orEmpty()
+                    if (first == null) first = pair
+                    if (codeHint.isNotBlank() && pair.second.contains(codeHint, ignoreCase = true)) {
+                        return pair
+                    }
+                }
+                first
+            }
+        }.getOrNull()
+    }
+
+    /**
      * Automatically runs delta sync (since last watermark) or full progressive scan if forceFull=true / first run.
      */
     fun syncInbox(app: PmsApplication, forceFull: Boolean = false): Int {

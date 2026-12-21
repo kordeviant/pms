@@ -14,4 +14,10 @@ object SmsInboxBridge {
     fun hasReadSmsPermission(context: Context): Boolean = false
 
     fun syncInbox(app: PmsApplication, forceFull: Boolean = false): Int = 0
+
+    fun lookupOriginalMessage(
+        context: Context,
+        receivedAtMs: Long,
+        codeHint: String = ""
+    ): Pair<String, String>? = null
 }

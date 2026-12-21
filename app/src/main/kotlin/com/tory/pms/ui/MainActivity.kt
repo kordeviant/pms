@@ -17,10 +17,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tory.pms.PmsApplication
 import com.tory.pms.R
 import com.tory.pms.ads.api.AdFormat
 import com.tory.pms.databinding.ActivityMainBinding
+import com.tory.pms.parser.JalaliCalendar
 import com.tory.pms.parser.ParsedPromo
 import com.tory.pms.sms.SmsInboxBridge
 import com.tory.pms.storage.PromoEvents
@@ -28,6 +30,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 
 class MainActivity : AppCompatActivity() {
 
@@ -52,6 +57,7 @@ class MainActivity : AppCompatActivity() {
         app = application as PmsApplication
 
         adapter = PromoAdapter(
+            onCardClick = { promo -> showOriginalSmsDialog(promo) },
             onUseClick = { promo -> handleUseCode(promo) },
             onMarkUsedClick = { promo ->
                 lifecycleScope.launch(Dispatchers.IO) {
@@ -179,6 +185,42 @@ class MainActivity : AppCompatActivity() {
             }
             adapter.submitList(items)
             binding.emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun showOriginalSmsDialog(promo: ParsedPromo) {
+        val isFa = LanguageManager.isPersian(this)
+        lifecycleScope.launch {
+            val found = withContext(Dispatchers.IO) {
+                SmsInboxBridge.lookupOriginalMessage(this@MainActivity, promo.receivedAtMs, promo.code)
+            }
+            val dateStr = formatDate(promo.receivedAtMs, isFa)
+            val senderLabel = found?.first ?: (if (isFa) promo.merchantNameFa else promo.merchantName)
+            val bodyText = found?.second ?: getString(R.string.sms_not_found)
+            val header = getString(R.string.sms_dialog_meta, senderLabel, dateStr, promo.code)
+            val message = "$header\n\n$bodyText"
+
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle(if (isFa) promo.merchantNameFa else promo.merchantName)
+                .setMessage(message)
+                .setPositiveButton(R.string.btn_use_code) { _, _ -> handleUseCode(promo) }
+                .setNegativeButton(R.string.btn_close, null)
+                .show()
+        }
+    }
+
+    private fun formatDate(epochMs: Long, isFa: Boolean): String {
+        val cal = Calendar.getInstance(TimeZone.getDefault()).apply { timeInMillis = epochMs }
+        val gy = cal.get(Calendar.YEAR)
+        val gm = cal.get(Calendar.MONTH) + 1
+        val gd = cal.get(Calendar.DAY_OF_MONTH)
+        val hh = cal.get(Calendar.HOUR_OF_DAY)
+        val mm = cal.get(Calendar.MINUTE)
+        return if (isFa) {
+            val j = JalaliCalendar.gregorianToJalali(gy, gm, gd)
+            String.format(Locale.US, "%04d/%02d/%02d %02d:%02d", j.year, j.month, j.day, hh, mm)
+        } else {
+            String.format(Locale.US, "%04d-%02d-%02d %02d:%02d", gy, gm, gd, hh, mm)
         }
     }
 
