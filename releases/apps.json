@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T11:46:46Z",
+  "updatedAt": "2026-12-22T12:03:02Z",
   "apps": [
     {
       "id": "com.tory.pms",
       "name": "Tory Deals (PromoManagementSystem)",
       "channel": "irDirect",
       "country": "IR",
-      "versionCode": 3,
-      "versionName": "0.2.1",
+      "versionCode": 4,
+      "versionName": "0.2.2",
       "minSupportedVersionCode": 1,
       "minSdk": 24,
-      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.2.1-irDirect.apk",
-      "sha256": "65d1ff9549f656f5b2b90d68ff3f62a4a7e24ecce052daca611f3e777dcb146a",
+      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.2.2-irDirect.apk",
+      "sha256": "ca680e521b7f4b15e40e2c6edf6252d7b02e12525b83a66ec7cd343c578c3a88",
       "sourceUrl": "https://github.com/kordeviant/pms",
-      "commit": "172f9f0e",
-      "changelog": "v0.2.1: Adds Android 13+ Restricted Settings one-tap helper dialog (Open App Info), updates GitHub repo link to kordeviant/pms, and verifies live Evergreen self-update.",
+      "commit": "4da76ae0",
+      "changelog": "v0.2.2: Ground-up UI redesign with unified Active/All/Used tabs, dynamic company chips with counts, crisp dark/light elevated 3-up cards, consistent Persian digits, rounded-square avatars, and deduplicated list rows.",
       "adConfigUrl": "https://tory.ir/releases/pms/ad-config-ir.json"
     }
   ]
