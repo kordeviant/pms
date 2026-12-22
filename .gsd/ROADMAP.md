@@ -40,13 +40,13 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Wire real **Tapsell Plus `2.3.3`** and **Adivery `4.10.0`** adapters + single-APK **`:ad-ir-waterfall`** (`Adivery → Tapsell Plus → House Ad`) with R8/ProGuard consumer rules. Debug (`12 MB`) & R8 Release (`6.6 MB`) APKs build cleanly with `lintVitalRelease` pass; **both SDKs live-verified initializing on `Axiom_2`!**
 - [x] Add **remote-weighted 50/50 A/B waterfall** (`WaterfallOrder`, persistent device bucket, `adiveryFirstPercent`, optional placement/zone overrides, opt-in anonymous HTTPS `adTelemetryUrl`, and `releases/ad-config-ir.json`).
 - [x] Generate permanent `release.keystore` (stored securely outside Git at `~/.tory-secrets/pms-release.jks`), sign `irDirectRelease` (`v0.2.0`, `6.6 MB`), compute SHA-256, and stage upload bundle in `dist/releases/pms/` (`APK`, `apps.json`, `ad-config-ir.json`, `assetlinks.json`).
-- [ ] Upload `dist/releases/pms/` to `tory.ir/releases/pms/` (+ `assetlinks.json` to `/.well-known/assetlinks.json`).
+- [x] Upload `dist/releases/pms/` to `tory.ir/releases/pms/` (+ `assetlinks.json` to `/.well-known/assetlinks.json`) via GitOps `pms-releases` PVC (`1Gi`) + Ingress (`b5e0ee8`, verified live HTTP/2 200).
 - [ ] Add GitHub Secrets (`TAPSELL_*`, `ADIVERY_*`, `PMS_KEYSTORE_*`) for `release.yml` CI builds.
 - [ ] Wire static affiliate/CPS deep-link template JSON (Effilio / merchant links) without touching SMS data.
 
 ## Phase 4 — `tory.ir` Release Hub & Direct APK Beta
-- [ ] Host signed `irDirect` APK + SHA-256 + `apps.json` on Iran-accessible CDN/storage under `tory.ir/releases/`.
-- [ ] Add download page on `tory.ir` (language/manual selector, open-source link, SHA-256, 3-step install guide — no strict IP hiding).
+- [x] Host signed `irDirect` APK + SHA-256 + `apps.json` on `https://tory.ir/releases/pms/` (`pms-releases` static nginx Deployment + PVC in namespace `tory`).
+- [x] Add download page on `tory.ir` (`/deals` + HomePage card + Footer link in `tory-platform` `2ccf947`, deployed as `registry.tory.ir/tory:dev-50.0.1797935664`).
 - [ ] Test on real Xiaomi (MIUI/HyperOS), Samsung, and Pixel devices (Autostart, battery optimization, Play Protect UX, VPN-on ad fallback).
 - [x] Implement in-app Evergreen one-click self-updater (`irDirect` only) reading `apps.json` (`minSupportedVersionCode`/force-update), downloading over HTTPS, verifying SHA-256, and launching `PackageInstaller` via `FileProvider` (`globalStore` remains clean no-op).
 
