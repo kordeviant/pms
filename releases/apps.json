@@ -9,6 +9,7 @@
       "country": "IR",
       "versionCode": 1,
       "versionName": "0.1.0",
+      "minSupportedVersionCode": 1,
       "minSdk": 24,
       "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.1.0-irDirect.apk",
       "sha256": "REPLACE_WITH_CI_GENERATED_SHA256",

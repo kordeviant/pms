@@ -63,4 +63,12 @@
     <string name="scan_done">Added %1$d new discount codes</string>
     <string name="scan_unavailable_store">Inbox scan is disabled in the store flavor. Enable Notification Listener to capture incoming promo alerts.</string>
     <string name="version_info">Build %1$s • Commit %2$s • Ads: %3$s</string>
+    <string name="update_available_title">Update available: v%1$s</string>
+    <string name="update_btn_now">Update</string>
+    <string name="update_btn_later">Later</string>
+    <string name="update_downloading">Downloading update… %1$d%%</string>
+    <string name="update_perm_needed">Allow installing updates from Tory Deals to continue.</string>
+    <string name="update_hash_failed">Security check failed (SHA-256 mismatch). File deleted.</string>
+    <string name="update_download_failed">Update download failed. Please try again.</string>
+    <string name="update_required_title">Required update (v%1$s)</string>
 </resources>

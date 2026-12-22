@@ -63,4 +63,12 @@
     <string name="scan_done">%1$d کد تخفیف جدید اضافه شد</string>
     <string name="scan_unavailable_store">اسکن کامل صندوق پیامک در نسخه استور غیرفعال است. برای دریافت خودکار، شنود اعلان‌ها را فعال کنید.</string>
     <string name="version_info">نسخه %1$s • کامیت %2$s • تبلیغات: %3$s</string>
+    <string name="update_available_title">نسخه جدید آماده است: %1$s</string>
+    <string name="update_btn_now">به‌روزرسانی</string>
+    <string name="update_btn_later">بعداً</string>
+    <string name="update_downloading">در حال دانلود نسخه جدید… %1$d٪</string>
+    <string name="update_perm_needed">برای نصب آپدیت، مجوز نصب از این منبع را فعال کنید.</string>
+    <string name="update_hash_failed">بررسی امنیتی ناموفق بود (عدم تطابق SHA-256). فایل حذف شد.</string>
+    <string name="update_download_failed">دانلود به‌روزرسانی ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="update_required_title">به‌روزرسانی ضروری (نسخه %1$s)</string>
 </resources>

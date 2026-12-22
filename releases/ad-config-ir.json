@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "showAds": true,
+  "timeoutMs": 3000,
+  "minIntervalBetweenAdsSeconds": 0,
+  "adiveryFirstPercent": 50,
+  "adTelemetryUrl": "",
+  "adiveryRewardedPlacementId": "",
+  "tapsellRewardedZoneId": "",
+  "houseAdEnabled": true,
+  "houseAdTitle": "Tory Super App",
+  "houseAdSubtitle": "More privacy-first tools at tory.ir",
+  "houseAdUrl": "https://tory.ir",
+  "houseAdCountdownSeconds": 2
+}

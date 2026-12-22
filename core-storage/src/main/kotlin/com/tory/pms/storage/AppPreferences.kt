@@ -50,6 +50,15 @@ class AppPreferences(context: Context) {
         unlockedPromoHashes = next
     }
 
+    /** Stable 0..99 bucket used for remote-weighted A/B ad waterfall testing (device-local, zero PII). */
+    fun getOrCreateAdBucket(): Int {
+        val existing = prefs.getInt(KEY_AD_BUCKET, -1)
+        if (existing in 0..99) return existing
+        val created = kotlin.random.Random.nextInt(0, 100)
+        prefs.edit().putInt(KEY_AD_BUCKET, created).apply()
+        return created
+    }
+
     fun getLastAlertAtMs(merchantId: String): Long =
         prefs.getLong(KEY_LAST_ALERT_PREFIX + merchantId, 0L)
 
@@ -70,6 +79,7 @@ class AppPreferences(context: Context) {
         private const val KEY_LANGUAGE_MODE = "language_mode"
         private const val KEY_CACHED_AD_CONFIG = "cached_ad_config_json"
         private const val KEY_UNLOCKED_HASHES = "unlocked_promo_hashes"
+        private const val KEY_AD_BUCKET = "ad_ab_bucket"
         private const val KEY_LAST_ALERT_PREFIX = "last_alert_"
     }
 }

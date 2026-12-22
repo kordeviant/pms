@@ -37,6 +37,9 @@ import com.tory.pms.parser.JalaliCalendar
 import com.tory.pms.parser.ParsedPromo
 import com.tory.pms.sms.SmsInboxBridge
 import com.tory.pms.storage.PromoEvents
+import com.tory.pms.update.AppUpdateBridge
+import com.tory.pms.update.AppUpdateChecker
+import com.tory.pms.update.UpdateInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -58,6 +61,8 @@ class MainActivity : AppCompatActivity() {
     private var sortMode: SortMode = SortMode.VALUE
     private var reloadJob: Job? = null
     private var askedSmsOnce = false
+    private var pendingUpdate: UpdateInfo? = null
+    private var updateDownloading = false
 
     private val smsPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -112,6 +117,71 @@ class MainActivity : AppCompatActivity() {
 
         observeEvents()
         reloadPromos()
+        checkForAppUpdate()
+    }
+
+    private fun checkForAppUpdate() {
+        if (!AppUpdateBridge.isSupported) return
+        binding.btnUpdateDismiss.setOnClickListener {
+            binding.updateBanner.visibility = View.GONE
+        }
+        binding.btnUpdateNow.setOnClickListener {
+            val info = pendingUpdate ?: return@setOnClickListener
+            startUpdateFlow(info)
+        }
+        lifecycleScope.launch {
+            val info = withContext(Dispatchers.IO) { AppUpdateChecker.checkForUpdate() } ?: return@launch
+            pendingUpdate = info
+            if (info.forceUpdate) {
+                MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle(getString(R.string.update_required_title, info.versionName))
+                    .setMessage(info.changelog)
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.update_btn_now) { _, _ -> startUpdateFlow(info) }
+                    .show()
+            } else {
+                binding.updateTitle.text = getString(R.string.update_available_title, info.versionName)
+                binding.updateChangelog.text = info.changelog
+                binding.updateBanner.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun startUpdateFlow(info: UpdateInfo) {
+        if (updateDownloading) return
+        if (!AppUpdateBridge.canInstallPackages(this)) {
+            Toast.makeText(this, R.string.update_perm_needed, Toast.LENGTH_LONG).show()
+            AppUpdateBridge.openInstallPermissionSettings(this)
+            return
+        }
+        updateDownloading = true
+        binding.btnUpdateNow.isEnabled = false
+        binding.updateProgress.visibility = View.VISIBLE
+        binding.updateProgress.progress = 0
+        binding.updateBanner.visibility = View.VISIBLE
+
+        lifecycleScope.launch {
+            val outcome = AppUpdateBridge.downloadVerifyAndInstall(this@MainActivity, info) { pct ->
+                binding.updateProgress.progress = pct
+                binding.updateTitle.text = getString(R.string.update_downloading, pct)
+            }
+            updateDownloading = false
+            binding.btnUpdateNow.isEnabled = true
+            binding.updateProgress.visibility = View.GONE
+            binding.updateTitle.text = getString(R.string.update_available_title, info.versionName)
+
+            when (outcome) {
+                AppUpdateBridge.InstallOutcome.InstallerLaunched -> Unit
+                AppUpdateBridge.InstallOutcome.NeedsInstallPermission -> {
+                    Toast.makeText(this@MainActivity, R.string.update_perm_needed, Toast.LENGTH_LONG).show()
+                    AppUpdateBridge.openInstallPermissionSettings(this@MainActivity)
+                }
+                AppUpdateBridge.InstallOutcome.InvalidSignatureHash ->
+                    Toast.makeText(this@MainActivity, R.string.update_hash_failed, Toast.LENGTH_LONG).show()
+                AppUpdateBridge.InstallOutcome.DownloadFailed ->
+                    Toast.makeText(this@MainActivity, R.string.update_download_failed, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     override fun onResume() {

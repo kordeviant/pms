@@ -38,6 +38,7 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Add sleek countdown **House-Ad / Sponsor Dialog** (`dialog_house_ad.xml`) for `:ad-noop`, timeout, and Iran VPN no-fill fallback.
 - [x] Implement `RemoteAdConfigLoader` (fetches `ad-config.json` from `tory.ir` with local cache, zero SMS data sent) and `AppUpdateChecker` (`irDirect` `apps.json` + SHA-256 verifier).
 - [x] Wire real **Tapsell Plus `2.3.3`** and **Adivery `4.10.0`** adapters + single-APK **`:ad-ir-waterfall`** (`Adivery → Tapsell Plus → House Ad`) with R8/ProGuard consumer rules. Debug (`12 MB`) & R8 Release (`6.6 MB`) APKs build cleanly with `lintVitalRelease` pass; **both SDKs live-verified initializing on `Axiom_2`!**
+- [x] Add **remote-weighted 50/50 A/B waterfall** (`WaterfallOrder`, persistent device bucket, `adiveryFirstPercent`, optional placement/zone overrides, opt-in anonymous HTTPS `adTelemetryUrl`, and `releases/ad-config-ir.json`).
 - [ ] Generate permanent `release.keystore` (store securely outside Git / in GitHub Secrets), sign `irDirectRelease`, and host APK + `apps.json` + SHA-256 on `tory.ir/releases/pms/`.
 - [ ] Add GitHub Secrets (`TAPSELL_*`, `ADIVERY_*`, `PMS_KEYSTORE_*`) for `release.yml` CI builds.
 - [ ] Wire static affiliate/CPS deep-link template JSON (Effilio / merchant links) without touching SMS data.
@@ -46,7 +47,7 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [ ] Host signed `irDirect` APK + SHA-256 + `apps.json` on Iran-accessible CDN/storage under `tory.ir/releases/`.
 - [ ] Add download page on `tory.ir` (language/manual selector, open-source link, SHA-256, 3-step install guide — no strict IP hiding).
 - [ ] Test on real Xiaomi (MIUI/HyperOS), Samsung, and Pixel devices (Autostart, battery optimization, Play Protect UX, VPN-on ad fallback).
-- [ ] Implement in-app self-updater reading `apps.json`, verifying SHA-256, and launching PackageInstaller.
+- [x] Implement in-app Evergreen one-click self-updater (`irDirect` only) reading `apps.json` (`minSupportedVersionCode`/force-update), downloading over HTTPS, verifying SHA-256, and launching `PackageInstaller` via `FileProvider` (`globalStore` remains clean no-op).
 
 ## Phase 5 — Global Store Launch (UAE / Oman / Multi-Country)
 - [ ] Add `merchants_ae.json`, `merchants_om.json`, and localized strings (`values-ar`).
