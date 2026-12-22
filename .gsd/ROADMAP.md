@@ -41,7 +41,7 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Add **remote-weighted 50/50 A/B waterfall** (`WaterfallOrder`, persistent device bucket, `adiveryFirstPercent`, optional placement/zone overrides, opt-in anonymous HTTPS `adTelemetryUrl`, and `releases/ad-config-ir.json`).
 - [x] Generate permanent `release.keystore` (stored securely outside Git at `~/.tory-secrets/pms-release.jks`), sign `irDirectRelease` (`v0.2.0`, `6.6 MB`), compute SHA-256, and stage upload bundle in `dist/releases/pms/` (`APK`, `apps.json`, `ad-config-ir.json`, `assetlinks.json`).
 - [x] Upload `dist/releases/pms/` to `tory.ir/releases/pms/` (+ `assetlinks.json` to `/.well-known/assetlinks.json`) via GitOps `pms-releases` PVC (`1Gi`) + Ingress (`b5e0ee8`, verified live HTTP/2 200).
-- [ ] Add GitHub Secrets (`TAPSELL_*`, `ADIVERY_*`, `PMS_KEYSTORE_*`) for `release.yml` CI builds.
+- [x] Add GitHub Secrets (`TAPSELL_*`, `ADIVERY_*`, `PMS_KEYSTORE_*`) for `release.yml` CI builds on `kordeviant/pms` (uploaded encrypted via local LibSodium script, zero plaintext in chat/Git).
 - [ ] Wire static affiliate/CPS deep-link template JSON (Effilio / merchant links) without touching SMS data.
 
 ## Phase 4 — `tory.ir` Release Hub & Direct APK Beta
