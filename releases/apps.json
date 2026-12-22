@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T10:24:52Z",
+  "updatedAt": "2026-12-22T11:46:46Z",
   "apps": [
     {
       "id": "com.tory.pms",
       "name": "Tory Deals (PromoManagementSystem)",
       "channel": "irDirect",
       "country": "IR",
-      "versionCode": 2,
-      "versionName": "0.2.0",
+      "versionCode": 3,
+      "versionName": "0.2.1",
       "minSupportedVersionCode": 1,
       "minSdk": 24,
-      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.2.0-irDirect.apk",
-      "sha256": "dc20fe978830486e2486e8edf2c5c18923b13d1b7dbed82c672028e74f00a21e",
+      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.2.1-irDirect.apk",
+      "sha256": "65d1ff9549f656f5b2b90d68ff3f62a4a7e24ecce052daca611f3e777dcb146a",
       "sourceUrl": "https://github.com/kordeviant/pms",
-      "commit": "b3f317ca",
-      "changelog": "Signed beta v0.2.0: 3-up horizontal hero carousel, Value/Expiry sort, Material 3 detail sheet, 136KB on-device Persian AI model, remote 50/50 Adivery/Tapsell A/B waterfall, and Evergreen SHA-256 self-updater.",
+      "commit": "172f9f0e",
+      "changelog": "v0.2.1: Adds Android 13+ Restricted Settings one-tap helper dialog (Open App Info), updates GitHub repo link to kordeviant/pms, and verifies live Evergreen self-update.",
       "adConfigUrl": "https://tory.ir/releases/pms/ad-config-ir.json"
     }
   ]
