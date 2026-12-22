@@ -60,6 +60,6 @@ class AdGateController(
     }
 
     companion object {
-        private val realSdkIds = setOf("tapsell-plus", "adivery", "admob")
+        private val realSdkIds = setOf("tapsell-plus", "adivery", "ir-waterfall", "admob")
     }
 }

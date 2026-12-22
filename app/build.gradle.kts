@@ -4,7 +4,7 @@ plugins {
 }
 
 val pmsAdProvider = (findProperty("pmsAdProvider") as String?)?.lowercase() ?: "noop"
-val validProviders = setOf("noop", "tapsell-plus", "adivery", "admob")
+val validProviders = setOf("noop", "tapsell-plus", "adivery", "ir-waterfall", "admob")
 require(pmsAdProvider in validProviders) {
     "Unsupported pmsAdProvider='$pmsAdProvider'. Expected one of: $validProviders"
 }
@@ -103,6 +103,7 @@ dependencies {
     when (pmsAdProvider) {
         "tapsell-plus" -> implementation(project(":ad-tapsell-plus"))
         "adivery" -> implementation(project(":ad-adivery"))
+        "ir-waterfall" -> implementation(project(":ad-ir-waterfall"))
         "admob" -> implementation(project(":ad-admob"))
         else -> implementation(project(":ad-noop"))
     }

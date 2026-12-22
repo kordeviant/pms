@@ -12,9 +12,9 @@ on:
       ad_provider:
         description: "Ad adapter module"
         required: true
-        default: "noop"
+        default: "ir-waterfall"
         type: choice
-        options: [ noop, tapsell-plus, adivery, admob ]
+        options: [ noop, tapsell-plus, adivery, ir-waterfall, admob ]
 
 jobs:
   build-release:
@@ -58,6 +58,10 @@ jobs:
           CAP_CHANNEL="$(tr '[:lower:]' '[:upper:]' <<< ${INPUT_CHANNEL:0:1})${INPUT_CHANNEL:1}"
           gradle --no-daemon --max-workers=4 \
             -PpmsAdProvider="${{ inputs.ad_provider }}" \
+            -PenableWaterfallSdks="${{ inputs.ad_provider == 'ir-waterfall' }}" \
+            -PenableTapsellSdk="${{ inputs.ad_provider == 'tapsell-plus' }}" \
+            -PenableAdiverySdk="${{ inputs.ad_provider == 'adivery' }}" \
+            -PenableAdmobSdk="${{ inputs.ad_provider == 'admob' }}" \
             ":app:assemble${CAP_CHANNEL}Release"
           sha256sum app/build/outputs/apk/${{ inputs.channel }}/release/*.apk > app/build/outputs/apk/checksum.sha256
 

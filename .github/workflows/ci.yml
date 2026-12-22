@@ -31,6 +31,7 @@ jobs:
         run: |
           gradle --no-daemon --max-workers=4 -PpmsAdProvider=tapsell-plus :app:compileIrDirectDebugKotlin
           gradle --no-daemon --max-workers=4 -PpmsAdProvider=adivery :app:compileIrDirectDebugKotlin
+          gradle --no-daemon --max-workers=4 -PpmsAdProvider=ir-waterfall :app:compileIrDirectDebugKotlin
           gradle --no-daemon --max-workers=4 -PpmsAdProvider=admob :app:compileGlobalStoreDebugKotlin
 
       - name: Verify globalStore merged manifest forbids SMS & APK-install permissions

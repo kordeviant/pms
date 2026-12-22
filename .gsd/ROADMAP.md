@@ -36,8 +36,8 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Gate **in-app code reveal, copy, and original SMS dialog** behind `AdGateController` (masked `XX••••` code box, redacted code inside SMS dialog until unlocked, persistent per-code unlock so re-copying the same code doesn't re-show ads).
 - [x] Add sleek countdown **House-Ad / Sponsor Dialog** (`dialog_house_ad.xml`) for `:ad-noop`, timeout, and Iran VPN no-fill fallback.
 - [x] Implement `RemoteAdConfigLoader` (fetches `ad-config.json` from `tory.ir` with local cache, zero SMS data sent) and `AppUpdateChecker` (`irDirect` `apps.json` + SHA-256 verifier).
-- [x] Wire real **Tapsell Plus `2.3.3`** (`ir.tapsell.plus:tapsell-plus-sdk-android:2.3.3`) and **Adivery `4.10.0`** (`com.adivery:sdk:4.10.0`) under `src/sdkEnabled` / `src/sdkDisabled` reading gitignored `ad-secrets.properties` or CI env vars (zero secrets in Git!). Both compiled cleanly; Adivery live-verified initializing & preloading on `Axiom_2` (`7.7 MB` APK, zero shady perms).
-- [ ] Register/confirm direct-APK whitelisting for `com.tory.pms` with Tapsell & Adivery support and test live rewarded video fill on non-VPN Iranian mobile data.
+- [x] Wire real **Tapsell Plus `2.3.3`** and **Adivery `4.10.0`** adapters + single-APK **`:ad-ir-waterfall`** (`Adivery → Tapsell Plus → House Ad`) with R8/ProGuard consumer rules. Debug (`12 MB`) & R8 Release (`6.6 MB`) APKs build cleanly with `lintVitalRelease` pass; **both SDKs live-verified initializing on `Axiom_2`!**
+- [ ] Generate permanent `release.keystore` (store securely outside Git / in GitHub Secrets), sign `irDirectRelease`, and host APK + `apps.json` + SHA-256 on `tory.ir/releases/pms/`.
 - [ ] Add GitHub Secrets (`TAPSELL_*`, `ADIVERY_*`, `PMS_KEYSTORE_*`) for `release.yml` CI builds.
 - [ ] Wire static affiliate/CPS deep-link template JSON (Effilio / merchant links) without touching SMS data.
 

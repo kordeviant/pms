@@ -26,5 +26,6 @@ include(
     ":ad-noop",
     ":ad-tapsell-plus",
     ":ad-adivery",
+    ":ad-ir-waterfall",
     ":ad-admob"
 )
