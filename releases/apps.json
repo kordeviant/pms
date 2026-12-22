@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T12:03:02Z",
+  "updatedAt": "2026-12-22T14:30:43Z",
   "apps": [
     {
       "id": "com.tory.pms",
       "name": "Tory Deals (PromoManagementSystem)",
       "channel": "irDirect",
       "country": "IR",
-      "versionCode": 4,
-      "versionName": "0.2.2",
+      "versionCode": 5,
+      "versionName": "0.2.3",
       "minSupportedVersionCode": 1,
       "minSdk": 24,
-      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.2.2-irDirect.apk",
-      "sha256": "ca680e521b7f4b15e40e2c6edf6252d7b02e12525b83a66ec7cd343c578c3a88",
+      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.2.3-irDirect.apk",
+      "sha256": "d14155349a7e4ed316debe3b8b93b75bbf112e0167bf20466b2885bdab432e89",
       "sourceUrl": "https://github.com/kordeviant/pms",
-      "commit": "4da76ae0",
-      "changelog": "v0.2.2: Ground-up UI redesign with unified Active/All/Used tabs, dynamic company chips with counts, crisp dark/light elevated 3-up cards, consistent Persian digits, rounded-square avatars, and deduplicated list rows.",
+      "commit": "9eca90cf",
+      "changelog": "v0.2.3: Google Stitch Obsidian & Electric Indigo Fintech Vault redesign across Home, Deal Sheet, Settings, and Sponsored Ad-Gate \u2014 plus 2-column Cap/Min Order cards and RTL code-box spacing fix.",
       "adConfigUrl": "https://tory.ir/releases/pms/ad-config-ir.json"
     }
   ]
