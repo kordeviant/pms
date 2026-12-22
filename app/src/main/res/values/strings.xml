@@ -39,7 +39,14 @@
     <string name="cb_short_used">Used</string>
     <string name="sort_value">Highest value</string>
     <string name="sort_expiry">Expiring soon</string>
-    <string name="all_deals_title">All deals</string>
+    <string name="status_tab_active">Active (%1$s)</string>
+    <string name="status_tab_all">All (%1$s)</string>
+    <string name="status_tab_used">Used (%1$s)</string>
+    <string name="all_deals_title">More deals</string>
+    <string name="all_deals_count_title">Deals (%1$s)</string>
+    <string name="top_deals_title">Top deals</string>
+    <string name="tap_unlock_short">Unlock</string>
+    <string name="unlocked_copy_short">Copy</string>
     <string name="sheet_sms_label">Original SMS</string>
     <string name="legend_500k">500K+</string>
     <string name="legend_150k">150K+</string>

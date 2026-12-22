@@ -1,48 +1,49 @@
 <resources>
-    <color name="pms_primary">#0F766E</color>
+    <color name="pms_primary">#0D9488</color>
     <color name="pms_primary_dark">#2DD4BF</color>
     <color name="pms_primary_soft">#134E4A</color>
-    <color name="pms_accent">#FBBF24</color>
-    <color name="pms_bg">#0B1120</color>
-    <color name="pms_card">#162032</color>
-    <color name="pms_card_stroke">#2A3950</color>
-    <color name="pms_text">#F1F5F9</color>
+    <color name="pms_accent">#F59E0B</color>
+    <color name="pms_bg">#0A0F1C</color>
+    <color name="pms_card">#131B2E</color>
+    <color name="pms_card_elevated">#1A243A</color>
+    <color name="pms_card_stroke">#223049</color>
+    <color name="pms_text">#F8FAFC</color>
     <color name="pms_muted">#94A3B8</color>
-    <color name="pms_badge_bg">#422006</color>
+    <color name="pms_badge_bg">#3B2308</color>
     <color name="pms_badge_text">#FCD34D</color>
     <color name="pms_emerald_bg">#064E3B</color>
     <color name="pms_emerald_text">#6EE7B7</color>
-    <color name="pms_rose_bg">#4C0519</color>
+    <color name="pms_rose_bg">#3B0A1A</color>
     <color name="pms_rose_text">#FDA4AF</color>
     <color name="pms_blue_bg">#172554</color>
     <color name="pms_blue_text">#93C5FD</color>
-    <color name="pms_code_bg">#0F172A</color>
-    <color name="pms_code_stroke">#334155</color>
-    <color name="pms_hero_start">#0D9488</color>
-    <color name="pms_hero_end">#115E59</color>
-    <color name="pms_chip_bg">#1E293B</color>
-    <color name="pms_chip_bg_checked">#0F766E</color>
-    <color name="pms_chip_text">#E2E8F0</color>
+    <color name="pms_code_bg">#0D1526</color>
+    <color name="pms_code_stroke">#2A3A57</color>
+    <color name="pms_hero_start">#0F766E</color>
+    <color name="pms_hero_end">#064E3B</color>
+    <color name="pms_chip_bg">#131B2E</color>
+    <color name="pms_chip_bg_checked">#0D9488</color>
+    <color name="pms_chip_text">#CBD5E1</color>
     <color name="pms_on_primary">#FFFFFF</color>
 
-    <!-- Heat intensity scale (Dark) -->
-    <color name="heat_blazing_bar">#FB7185</color>
-    <color name="heat_blazing_bg">#36121C</color>
-    <color name="heat_blazing_stroke">#9F1239</color>
-    <color name="heat_blazing_text">#FDA4AF</color>
+    <!-- Crisp high-contrast Value-Only Tier Palette (Dark) - solid saturated bars for white button text -->
+    <color name="heat_blazing_bar">#E11D48</color>
+    <color name="heat_blazing_bg">#2D101B</color>
+    <color name="heat_blazing_stroke">#6F1D36</color>
+    <color name="heat_blazing_text">#FB7185</color>
 
-    <color name="heat_hot_bar">#FBBF24</color>
-    <color name="heat_hot_bg">#2E200B</color>
-    <color name="heat_hot_stroke">#92400E</color>
-    <color name="heat_hot_text">#FCD34D</color>
+    <color name="heat_hot_bar">#D97706</color>
+    <color name="heat_hot_bg">#2B1E0B</color>
+    <color name="heat_hot_stroke">#78460F</color>
+    <color name="heat_hot_text">#FBBF24</color>
 
-    <color name="heat_good_bar">#2DD4BF</color>
-    <color name="heat_good_bg">#0C2B27</color>
-    <color name="heat_good_stroke">#115E59</color>
-    <color name="heat_good_text">#5EEAD4</color>
+    <color name="heat_good_bar">#0D9488</color>
+    <color name="heat_good_bg">#0B2926</color>
+    <color name="heat_good_stroke">#155E56</color>
+    <color name="heat_good_text">#2DD4BF</color>
 
-    <color name="heat_cool_bar">#64748B</color>
-    <color name="heat_cool_bg">#162032</color>
-    <color name="heat_cool_stroke">#334155</color>
+    <color name="heat_cool_bar">#475569</color>
+    <color name="heat_cool_bg">#1A243A</color>
+    <color name="heat_cool_stroke">#2A3A57</color>
     <color name="heat_cool_text">#94A3B8</color>
 </resources>

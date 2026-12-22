@@ -10,8 +10,8 @@ import com.tory.pms.databinding.ItemPromoTileBinding
 import com.tory.pms.parser.ParsedPromo
 
 /**
- * Clean, spacious 3-up horizontal hero card adapter.
- * Color is strictly driven by VALUE tier; tapping opens the Detail Bottom Sheet (or ad-gated reveal).
+ * Refined 3-up horizontal hero card adapter:
+ * neutral elevated card surface + crisp top value indicator + saturated high-contrast CTA.
  */
 class PromoTileAdapter(
     private val isUnlocked: (String) -> Boolean,
@@ -29,9 +29,9 @@ class PromoTileAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val b = ItemPromoTileBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         val dm = parent.resources.displayMetrics
-        val parentWidth = if (parent.width > 0) parent.width else dm.widthPixels - (28 * dm.density).toInt()
-        val gapPx = (8 * dm.density).toInt()
-        val tileWidth = ((parentWidth - gapPx * 2) / 3).coerceAtLeast((96 * dm.density).toInt())
+        val parentWidth = if (parent.width > 0) parent.width else dm.widthPixels - (32 * dm.density).toInt()
+        val gapPx = (10 * dm.density).toInt()
+        val tileWidth = ((parentWidth - gapPx * 2) / 3).coerceAtLeast((92 * dm.density).toInt())
         val lp = (b.root.layoutParams as? ViewGroup.MarginLayoutParams)
             ?: ViewGroup.MarginLayoutParams(tileWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         lp.width = tileWidth
@@ -56,18 +56,26 @@ class PromoTileAdapter(
 
             val tier = PromoUiHelper.valueTier(promo, isActive)
             val colors = PromoUiHelper.tierColors(ctx, tier)
-            b.valueBar.setBackgroundColor(colors.bar)
-            b.cardRoot.setCardBackgroundColor(colors.bg)
-            b.cardRoot.strokeColor = colors.stroke
+
+            b.cardRoot.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.pms_card))
+            b.cardRoot.strokeColor = if (tier == PromoUiHelper.ValueTier.COOL) {
+                ContextCompat.getColor(ctx, R.color.pms_card_stroke)
+            } else {
+                colors.stroke
+            }
+
+            (b.valueDot.background as? GradientDrawable)?.mutate()?.let {
+                (it as GradientDrawable).setColor(colors.bar)
+                b.valueDot.background = it
+            }
             b.discountValueText.setTextColor(colors.text)
 
             val brand = if (isFa) promo.merchantNameFa else promo.merchantName
             b.merchantTitle.text = brand
             b.brandAvatar.text = brand.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
-            val avatarBg = (b.brandAvatar.background as? GradientDrawable)?.mutate() as? GradientDrawable
-            if (avatarBg != null) {
-                avatarBg.setColor(PromoUiHelper.brandColor(promo.merchantId))
-                b.brandAvatar.background = avatarBg
+            (b.brandAvatar.background as? GradientDrawable)?.mutate()?.let {
+                (it as GradientDrawable).setColor(PromoUiHelper.brandColor(promo.merchantId))
+                b.brandAvatar.background = it
             }
 
             val (numText, unitText) = PromoUiHelper.formatValueSplit(promo, isFa)
@@ -84,15 +92,14 @@ class PromoTileAdapter(
                 }
             )
 
-            val pillBg = (b.actionPill.background as? GradientDrawable)?.mutate() as? GradientDrawable
             val pillColor = if (tier == PromoUiHelper.ValueTier.COOL) {
                 ContextCompat.getColor(ctx, R.color.pms_primary)
             } else {
                 colors.bar
             }
-            if (pillBg != null) {
-                pillBg.setColor(pillColor)
-                b.actionPill.background = pillBg
+            (b.actionPill.background as? GradientDrawable)?.mutate()?.let {
+                (it as GradientDrawable).setColor(pillColor)
+                b.actionPill.background = it
             }
             b.actionPill.text = ctx.getString(if (unlocked) R.string.btn_short_copy else R.string.btn_short_reveal)
             b.root.alpha = if (promo.used || !isActive) 0.56f else 1f

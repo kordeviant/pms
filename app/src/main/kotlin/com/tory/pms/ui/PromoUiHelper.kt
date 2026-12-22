@@ -11,7 +11,8 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Shared UI helpers for strict VALUE-only coloring, brand palette, compact formatting, and expiry labels.
+ * Shared UI helpers for strict VALUE-only coloring, consistent Persian digits,
+ * brand palette, compact formatting, and human-friendly expiry labels.
  */
 object PromoUiHelper {
 
@@ -24,9 +25,20 @@ object PromoUiHelper {
         val text: Int
     )
 
+    fun localizeDigits(input: String, isFa: Boolean): String {
+        if (!isFa) return input
+        val sb = StringBuilder(input.length)
+        for (c in input) {
+            sb.append(if (c in '0'..'9') ('۰' + (c - '0')) else c)
+        }
+        return sb.toString()
+    }
+
+    fun formatNumber(value: Long, isFa: Boolean): String =
+        localizeDigits(String.format(Locale.US, "%,d", value), isFa)
+
     /**
      * Color strictly represents MONETARY VALUE (independent of expiry countdown!).
-     * E.g. 3M Toman or >=500K is ALWAYS crimson BLAZING even if it expires in 20 days.
      */
     fun valueTier(promo: ParsedPromo, isActive: Boolean): ValueTier {
         if (!isActive || promo.used) return ValueTier.COOL
@@ -88,7 +100,7 @@ object PromoUiHelper {
 
     fun formatValueSplit(promo: ParsedPromo, isFa: Boolean): Pair<String, String> = when (promo.discountType) {
         DiscountType.PERCENT -> {
-            val main = if (isFa) "٪${promo.discountValue}" else "${promo.discountValue}%"
+            val main = if (isFa) "٪${localizeDigits(promo.discountValue.toString(), true)}" else "${promo.discountValue}%"
             val sub = promo.maxCap?.let {
                 (if (isFa) "تا " else "≤") + formatCompactToman(it, isFa)
             } ?: (if (isFa) "تخفیف" else "OFF")
@@ -96,10 +108,9 @@ object PromoUiHelper {
         }
         DiscountType.FIXED_AMOUNT -> {
             if (promo.currency == "TOMAN") {
-                val (num, unit) = formatTomanSplit(promo.discountValue, isFa)
-                num to unit
+                formatTomanSplit(promo.discountValue, isFa)
             } else {
-                "%,d".format(promo.discountValue) to promo.currency
+                formatNumber(promo.discountValue, isFa) to promo.currency
             }
         }
         DiscountType.FREE_DELIVERY -> (if (isFa) "رایگان" else "FREE") to (if (isFa) "ارسال" else "DELIVERY")
@@ -107,36 +118,40 @@ object PromoUiHelper {
     }
 
     fun formatValuePill(promo: ParsedPromo, isFa: Boolean): String = when (promo.discountType) {
-        DiscountType.PERCENT -> if (isFa) "٪${promo.discountValue} تخفیف" else "${promo.discountValue}% OFF"
-        DiscountType.FIXED_AMOUNT -> if (promo.currency == "TOMAN") formatCompactToman(promo.discountValue, isFa) else "%,d %s".format(promo.discountValue, promo.currency)
+        DiscountType.PERCENT -> if (isFa) "٪${localizeDigits(promo.discountValue.toString(), true)}" else "${promo.discountValue}% OFF"
+        DiscountType.FIXED_AMOUNT -> if (promo.currency == "TOMAN") formatCompactToman(promo.discountValue, isFa)
+        else "${formatNumber(promo.discountValue, isFa)} ${promo.currency}"
         DiscountType.FREE_DELIVERY -> if (isFa) "ارسال رایگان" else "FREE"
         DiscountType.UNKNOWN -> if (isFa) "پیشنهاد" else "DEAL"
     }
 
-    fun formatCompactToman(value: Long, isFa: Boolean): String = when {
-        value >= 1_000_000L -> {
-            val m = value / 1_000_000.0
-            val s = if (m % 1.0 == 0.0) m.toInt().toString() else String.format(Locale.US, "%.1f", m)
-            if (isFa) "$s م ت" else "${s}M"
+    fun formatCompactToman(value: Long, isFa: Boolean): String {
+        val raw = when {
+            value >= 1_000_000L -> {
+                val m = value / 1_000_000.0
+                val s = if (m % 1.0 == 0.0) m.toInt().toString() else String.format(Locale.US, "%.1f", m)
+                if (isFa) "$s م" else "${s}M"
+            }
+            value >= 1_000L -> {
+                val k = value / 1_000L
+                if (isFa) "$k هـ" else "${k}K"
+            }
+            else -> if (isFa) "$value ت" else value.toString()
         }
-        value >= 1_000L -> {
-            val k = value / 1_000L
-            if (isFa) "$k هـ ت" else "${k}K"
-        }
-        else -> if (isFa) "$value ت" else value.toString()
+        return localizeDigits(raw, isFa)
     }
 
     private fun formatTomanSplit(value: Long, isFa: Boolean): Pair<String, String> = when {
         value >= 1_000_000L -> {
             val m = value / 1_000_000.0
             val s = if (m % 1.0 == 0.0) m.toInt().toString() else String.format(Locale.US, "%.1f", m)
-            s to (if (isFa) "میلیون تومان" else "M Toman")
+            localizeDigits(s, isFa) to (if (isFa) "میلیون تومان" else "M Toman")
         }
         value >= 1_000L -> {
             val k = value / 1_000L
-            k.toString() to (if (isFa) "هزار تومان" else "K Toman")
+            localizeDigits(k.toString(), isFa) to (if (isFa) "هزار تومان" else "K Toman")
         }
-        else -> value.toString() to (if (isFa) "تومان" else "Toman")
+        else -> localizeDigits(value.toString(), isFa) to (if (isFa) "تومان" else "Toman")
     }
 
     fun formatExpiry(promo: ParsedPromo, nowMs: Long, isFa: Boolean): String {
@@ -144,14 +159,21 @@ object PromoUiHelper {
             val diff = exp - nowMs
             if (diff < 0L) return if (isFa) "منقضی‌شده" else "Expired"
             val hrs = diff / 3_600_000L
-            return when {
-                hrs < 1L -> if (isFa) "⏰ کمتر از ۱ ساعت" else "⏰ <1h left"
-                hrs <= 24L -> if (isFa) "⏰ $hrs ساعت مانده" else "⏰ ${hrs}h left"
-                hrs <= 72L -> if (isFa) "⏳ ${hrs / 24L} روز مانده" else "⏳ ${hrs / 24L}d left"
+            val label = when {
+                hrs < 1L -> if (isFa) "کمتر از ۱ ساعت" else "<1h left"
+                hrs <= 24L -> if (isFa) "$hrs ساعت مانده" else "${hrs}h left"
+                hrs <= 72L -> if (isFa) "${hrs / 24L} روز مانده" else "${hrs / 24L}d left"
                 else -> if (isFa) "${hrs / 24L} روز مانده" else "${hrs / 24L}d left"
             }
+            return localizeDigits(label, isFa)
         }
-        return if (!promo.isActive(nowMs)) (if (isFa) "قدیمی" else "Older") else (if (isFa) "بدون تاریخ" else "No date")
+        if (!promo.isActive(nowMs)) return if (isFa) "قدیمی" else "Older"
+        val ageDays = ((nowMs - promo.receivedAtMs) / 86_400_000L).coerceAtLeast(0L)
+        return when {
+            ageDays == 0L -> if (isFa) "امروز" else "Today"
+            ageDays == 1L -> if (isFa) "دیروز" else "Yesterday"
+            else -> localizeDigits(if (isFa) "$ageDays روز پیش" else "${ageDays}d ago", isFa)
+        }
     }
 
     fun categoryLabel(category: PromoCategory, isFa: Boolean): String? = when (category) {
@@ -159,10 +181,10 @@ object PromoUiHelper {
         PromoCategory.FOOD -> if (isFa) "غذا" else "Food"
         PromoCategory.SUPERMARKET -> if (isFa) "سوپرمارکت" else "Grocery"
         PromoCategory.SHOPPING -> if (isFa) "خرید" else "Shopping"
-        PromoCategory.TRAVEL -> if (isFa) "بلیت و سفر" else "Travel"
+        PromoCategory.TRAVEL -> if (isFa) "سفر و بلیت" else "Travel"
         PromoCategory.ENTERTAINMENT -> if (isFa) "سرگرمی" else "Media"
-        PromoCategory.TELECOM -> if (isFa) "اینترنت/موبایل" else "Telecom"
-        PromoCategory.FINTECH -> if (isFa) "مالی و اقساط" else "Fintech"
+        PromoCategory.TELECOM -> if (isFa) "موبایل" else "Telecom"
+        PromoCategory.FINTECH -> null
         PromoCategory.GENERAL -> null
     }
 
@@ -171,10 +193,10 @@ object PromoUiHelper {
 
     fun brandColor(merchantId: String): Int = when (merchantId) {
         "digikala" -> Color.parseColor("#EF4056")
-        "snapp" -> Color.parseColor("#00C86B")
+        "snapp" -> Color.parseColor("#00B862")
         "snappfood" -> Color.parseColor("#E6007E")
         "okala" -> Color.parseColor("#E11D48")
-        "tapsi" -> Color.parseColor("#FF5722")
+        "tapsi" -> Color.parseColor("#EA580C")
         "digipay" -> Color.parseColor("#2563EB")
         "technolife" -> Color.parseColor("#1D4ED8")
         "basalam" -> Color.parseColor("#EA580C")
@@ -190,7 +212,7 @@ object PromoUiHelper {
         Color.parseColor("#4F46E5"),
         Color.parseColor("#7C3AED"),
         Color.parseColor("#0284C7"),
-        Color.parseColor("#C026D3"),
+        Color.parseColor("#BE185D"),
         Color.parseColor("#0891B2")
     )
 }

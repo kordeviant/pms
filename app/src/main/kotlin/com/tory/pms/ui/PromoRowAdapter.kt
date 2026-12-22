@@ -10,7 +10,7 @@ import com.tory.pms.databinding.ItemPromoRowBinding
 import com.tory.pms.parser.ParsedPromo
 
 /**
- * Clean, scannable vertical deal row shown beneath the 3-up horizontal showcase rail.
+ * Clean, spacious vertical deal row with rounded-square brand avatar and value-dot indicator.
  */
 class PromoRowAdapter(
     private val isUnlocked: (String) -> Boolean,
@@ -43,17 +43,18 @@ class PromoRowAdapter(
 
             val tier = PromoUiHelper.valueTier(promo, isActive)
             val colors = PromoUiHelper.tierColors(ctx, tier)
-            b.rowValueBar.setBackgroundColor(colors.bar)
+
+            (b.rowValueDot.background as? GradientDrawable)?.mutate()?.let {
+                (it as GradientDrawable).setColor(colors.bar)
+                b.rowValueDot.background = it
+            }
 
             val brand = if (isFa) promo.merchantNameFa else promo.merchantName
-            val cat = PromoUiHelper.categoryLabel(promo.category, isFa)
-            b.rowTitle.text = if (cat != null) "$brand · $cat" else brand
-
+            b.rowTitle.text = brand
             b.rowAvatar.text = brand.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
-            val avatarBg = (b.rowAvatar.background as? GradientDrawable)?.mutate() as? GradientDrawable
-            if (avatarBg != null) {
-                avatarBg.setColor(PromoUiHelper.brandColor(promo.merchantId))
-                b.rowAvatar.background = avatarBg
+            (b.rowAvatar.background as? GradientDrawable)?.mutate()?.let {
+                (it as GradientDrawable).setColor(PromoUiHelper.brandColor(promo.merchantId))
+                b.rowAvatar.background = it
             }
 
             val expiry = PromoUiHelper.formatExpiry(promo, nowMs, isFa)
@@ -66,15 +67,14 @@ class PromoRowAdapter(
             }
             b.rowSubtitle.text = subParts.joinToString(" • ")
 
-            val pillBg = (b.rowValuePill.background as? GradientDrawable)?.mutate() as? GradientDrawable
-            if (pillBg != null) {
-                pillBg.setColor(colors.bg)
-                b.rowValuePill.background = pillBg
+            (b.rowValuePill.background as? GradientDrawable)?.mutate()?.let {
+                (it as GradientDrawable).setColor(colors.bg)
+                b.rowValuePill.background = it
             }
             b.rowValuePill.text = PromoUiHelper.formatValuePill(promo, isFa)
             b.rowValuePill.setTextColor(colors.text)
 
-            b.rowStatusText.text = if (unlocked) promo.code else ctx.getString(R.string.tap_reveal_ad)
+            b.rowStatusText.text = if (unlocked) promo.code else ctx.getString(R.string.tap_unlock_short)
             b.rowStatusText.setTextColor(
                 ContextCompat.getColor(ctx, if (unlocked) R.color.pms_primary_dark else R.color.pms_muted)
             )

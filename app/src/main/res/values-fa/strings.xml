@@ -37,14 +37,21 @@
     <string name="btn_short_copy">کپی</string>
     <string name="cb_short_unused">استفاده نشده</string>
     <string name="cb_short_used">استفاده‌شده</string>
-    <string name="sort_value">💎 بیشترین ارزش</string>
-    <string name="sort_expiry">⏰ نزدیک‌ترین انقضا</string>
-    <string name="all_deals_title">همه تخفیف‌ها</string>
+    <string name="sort_value">بیشترین ارزش</string>
+    <string name="sort_expiry">نزدیک‌ترین انقضا</string>
+    <string name="status_tab_active">فعال (%1$s)</string>
+    <string name="status_tab_all">همه (%1$s)</string>
+    <string name="status_tab_used">استفاده‌شده (%1$s)</string>
+    <string name="all_deals_title">سایر تخفیف‌ها</string>
+    <string name="all_deals_count_title">همه کدها (%1$s)</string>
+    <string name="top_deals_title">برترین‌ها</string>
+    <string name="tap_unlock_short">نمایش کد</string>
+    <string name="unlocked_copy_short">کپی کد</string>
     <string name="sheet_sms_label">متن اصلی پیامک</string>
     <string name="legend_500k">۵۰۰هـ+</string>
     <string name="legend_150k">۱۵۰هـ+</string>
     <string name="legend_50k">۵۰هـ+</string>
-    <string name="color_key_prefix">رنگ = ارزش:</string>
+    <string name="color_key_prefix">ارزش:</string>
     <string name="language_label">زبان برنامه</string>
     <string name="lang_auto">خودکار</string>
     <string name="lang_fa">فارسی</string>
