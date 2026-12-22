@@ -7,7 +7,9 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -68,7 +70,26 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         updatePermissionPrompt()
-        if (granted) triggerAutoSync()
+        if (granted) {
+            triggerAutoSync()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && SmsInboxBridge.isInboxScanSupported) {
+            showRestrictedSettingsGuide()
+        }
+    }
+
+    private fun showRestrictedSettingsGuide() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.restricted_sms_title)
+            .setMessage(R.string.restricted_sms_body)
+            .setPositiveButton(R.string.restricted_sms_open_settings) { _, _ ->
+                val intent = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:$packageName")
+                )
+                runCatching { startActivity(intent) }
+            }
+            .setNegativeButton(R.string.btn_close, null)
+            .show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

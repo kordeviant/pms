@@ -132,6 +132,12 @@ gradle --no-daemon --max-workers=4 -PpmsAdProvider=ir-waterfall -PenableWaterfal
 - Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build a signed R8 APK, compute `SHA-256`, generate `apps.json`, and publish a GitHub Release automatically.
 - Direct download & live web/iOS analyzer: **[https://tory.ir/deals](https://tory.ir/deals)**.
 
+### Android 13+ Sideload Note ("Restricted settings")
+For APKs installed from a browser, Android 13–16 locks SMS permission until allowed once:
+1. **Settings → Apps → Tory Deals**
+2. Tap **⋮** (top-right) → **Allow restricted settings**
+3. Go to **Permissions → SMS → Allow**
+
 ---
 
 <div align="center">

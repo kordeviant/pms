@@ -71,4 +71,7 @@
     <string name="update_hash_failed">Security check failed (SHA-256 mismatch). File deleted.</string>
     <string name="update_download_failed">Update download failed. Please try again.</string>
     <string name="update_required_title">Required update (v%1$s)</string>
+    <string name="restricted_sms_title">Enable SMS on Android 13+</string>
+    <string name="restricted_sms_body">Android blocks SMS permission for apps installed from a browser until you unlock it once:\n\n1. Tap Open App Info below\n2. Tap ⋮ (top-right) → Allow restricted settings\n3. Go to Permissions → SMS → Allow</string>
+    <string name="restricted_sms_open_settings">Open App Info</string>
 </resources>

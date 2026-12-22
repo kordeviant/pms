@@ -71,4 +71,7 @@
     <string name="update_hash_failed">بررسی امنیتی ناموفق بود (عدم تطابق SHA-256). فایل حذف شد.</string>
     <string name="update_download_failed">دانلود به‌روزرسانی ناموفق بود. دوباره تلاش کنید.</string>
     <string name="update_required_title">به‌روزرسانی ضروری (نسخه %1$s)</string>
+    <string name="restricted_sms_title">فعال‌سازی پیامک در اندروید ۱۳+</string>
+    <string name="restricted_sms_body">اندروید دسترسی پیامک را برای اپ‌های نصب‌شده از مرورگر تا یک بار تایید شما قفل می‌کند:\n\n۱. دکمه «اطلاعات برنامه» را بزنید\n۲. منوی ⋮ (بالا) ← Allow restricted settings را بزنید\n۳. وارد Permissions ← SMS شوید و Allow را انتخاب کنید</string>
+    <string name="restricted_sms_open_settings">اطلاعات برنامه</string>
 </resources>
