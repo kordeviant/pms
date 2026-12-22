@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T00:00:00Z",
+  "updatedAt": "2026-12-22T10:24:52Z",
   "apps": [
     {
       "id": "com.tory.pms",
-      "name": "PromoManagementSystem",
+      "name": "Tory Deals (PromoManagementSystem)",
       "channel": "irDirect",
       "country": "IR",
-      "versionCode": 1,
-      "versionName": "0.1.0",
+      "versionCode": 2,
+      "versionName": "0.2.0",
       "minSupportedVersionCode": 1,
       "minSdk": 24,
-      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.1.0-irDirect.apk",
-      "sha256": "REPLACE_WITH_CI_GENERATED_SHA256",
+      "apkUrl": "https://tory.ir/releases/pms/PromoManagementSystem-0.2.0-irDirect.apk",
+      "sha256": "dc20fe978830486e2486e8edf2c5c18923b13d1b7dbed82c672028e74f00a21e",
       "sourceUrl": "https://github.com/tory-org/discounts-tory-helpers",
-      "commit": "REPLACE_WITH_COMMIT_SHA",
-      "changelog": "Initial open-source beta with local SMS promo parsing, hottest ranking, merchant search, smart notifications, and opt-in overlay.",
+      "commit": "b3f317ca",
+      "changelog": "Signed beta v0.2.0: 3-up horizontal hero carousel, Value/Expiry sort, Material 3 detail sheet, 136KB on-device Persian AI model, remote 50/50 Adivery/Tapsell A/B waterfall, and Evergreen SHA-256 self-updater.",
       "adConfigUrl": "https://tory.ir/releases/pms/ad-config-ir.json"
     }
   ]

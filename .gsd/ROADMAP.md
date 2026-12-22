@@ -39,7 +39,8 @@ Git-tracked roadmap managed via GSD (`.gsd/`). Each phase produces verified comm
 - [x] Implement `RemoteAdConfigLoader` (fetches `ad-config.json` from `tory.ir` with local cache, zero SMS data sent) and `AppUpdateChecker` (`irDirect` `apps.json` + SHA-256 verifier).
 - [x] Wire real **Tapsell Plus `2.3.3`** and **Adivery `4.10.0`** adapters + single-APK **`:ad-ir-waterfall`** (`Adivery → Tapsell Plus → House Ad`) with R8/ProGuard consumer rules. Debug (`12 MB`) & R8 Release (`6.6 MB`) APKs build cleanly with `lintVitalRelease` pass; **both SDKs live-verified initializing on `Axiom_2`!**
 - [x] Add **remote-weighted 50/50 A/B waterfall** (`WaterfallOrder`, persistent device bucket, `adiveryFirstPercent`, optional placement/zone overrides, opt-in anonymous HTTPS `adTelemetryUrl`, and `releases/ad-config-ir.json`).
-- [ ] Generate permanent `release.keystore` (store securely outside Git / in GitHub Secrets), sign `irDirectRelease`, and host APK + `apps.json` + SHA-256 on `tory.ir/releases/pms/`.
+- [x] Generate permanent `release.keystore` (stored securely outside Git at `~/.tory-secrets/pms-release.jks`), sign `irDirectRelease` (`v0.2.0`, `6.6 MB`), compute SHA-256, and stage upload bundle in `dist/releases/pms/` (`APK`, `apps.json`, `ad-config-ir.json`, `assetlinks.json`).
+- [ ] Upload `dist/releases/pms/` to `tory.ir/releases/pms/` (+ `assetlinks.json` to `/.well-known/assetlinks.json`).
 - [ ] Add GitHub Secrets (`TAPSELL_*`, `ADIVERY_*`, `PMS_KEYSTORE_*`) for `release.yml` CI builds.
 - [ ] Wire static affiliate/CPS deep-link template JSON (Effilio / merchant links) without touching SMS data.
 
