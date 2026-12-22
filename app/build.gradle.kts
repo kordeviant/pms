@@ -32,7 +32,7 @@ android {
         buildConfigField("String", "AD_PROVIDER_ID", "\"$pmsAdProvider\"")
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"https://tory.ir/releases/pms/apps.json\"")
-        buildConfigField("String", "SOURCE_REPO_URL", "\"https://github.com/tory-org/discounts-tory-helpers\"")
+        buildConfigField("String", "SOURCE_REPO_URL", "\"https://github.com/kordeviant/pms\"")
     }
 
     flavorDimensions += "channel"
