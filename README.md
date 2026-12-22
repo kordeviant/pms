@@ -1,44 +1,139 @@
-# PromoManagementSystem (`com.tory.pms`)
+<div align="center">
 
-Open-source, privacy-first, **backendless** Android SMS discount & promo helper.
+<img src="app/src/main/res/drawable/ic_pms_tag.xml" width="64" alt="Tory Deals Logo" />
 
-- **Local-only analysis:** SMS messages are parsed on-device and discarded; only encrypted promo metadata and a SHA-256 deduplication hash are stored.
-- **Foreground feed:** Hottest/highest discount ranking, searchable and filterable by company (Snapp, Digikala, Okala, Tapsi, Torob, Basalam, and more).
-- **Smart background alerts:** Detects when you open a matching merchant app and shows a heads-up notification by default (plus an **opt-in** floating overlay bubble toggle).
-- **Multi-flavor & multi-ad architecture:**
-  - `irDirect`: Full SMS inbox scan + live receiver + self-updater (`tory.ir/releases/apps.json`).
-  - `globalStore`: Store-compliant (`NotificationListenerService` only — zero `READ_SMS` / `REQUEST_INSTALL_PACKAGES`).
-  - Ad adapters selected at build time via `-PpmsAdProvider=noop|tapsell-plus|adivery|admob`.
-- **Transparent builds:** Public repo builds cleanly with `:ad-noop` and zero secrets. Official releases inject only ad SDK credentials and release signing keys in CI/CD.
+# Tory Deals (`com.tory.pms`)
 
-## Project Tracking
-Roadmap, requirements, and agent state are managed in Git under [`.gsd/`](.gsd/ROADMAP.md) and [`AGENTS.md`](AGENTS.md).
+**Privacy-first, 100% offline Android SMS discount & promo finder with a 136 KB on-device INT8 Persian AI model.**
 
-## Modules
-| Module | Purpose |
-|---|---|
-| `:app` | Android app (`com.tory.pms`), flavors `irDirect` & `globalStore`, Material 3 RTL UI |
-| `:core-parser` | Pure Kotlin JVM SMS normalizer, merchant matcher, regex parser, scorer (no network) |
-| `:core-storage` | Android Keystore AES-256-GCM encrypted promo storage (no raw SMS bodies) |
-| `:core-bg` | Foreground app watcher, cooldown/mute store, notification trigger, notification listener, opt-in overlay |
-| `:ad-api` | `AdProvider` contract, `AdRuntimeConfig`, and `AdGateController` (2.5s timeout + fallback) |
-| `:ad-noop` | Default zero-SDK, zero-secret open-source adapter |
-| `:ad-tapsell-plus` | Tapsell Plus mediation adapter (Tapsell + Adivery) |
-| `:ad-adivery` | Standalone Adivery adapter |
-| `:ad-admob` | Google AdMob + UMP consent + remote-config adapter (`globalStore`) |
+No backend. No raw SMS uploads. Encrypted on-device vault. Auditable open-source core.
 
-## Build
-```bash
-# Run pure-JVM parser tests
-gradle --no-daemon --max-workers=4 :core-parser:test
+[![Download APK](https://img.shields.io/badge/Download-tory.ir%2Fdeals-0F766E?style=for-the-badge&logo=android&logoColor=white)](https://tory.ir/deals)
+[![Release](https://img.shields.io/github/v/release/kordeviant/pms?style=for-the-badge&color=0D9488)](https://github.com/kordeviant/pms/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/kordeviant/pms/ci.yml?style=for-the-badge&label=CI)](https://github.com/kordeviant/pms/actions)
+[![Privacy](https://img.shields.io/badge/SMS%20Uploads-0%20bytes-10B981?style=for-the-badge)](https://tory.ir/deals)
 
-# Build both flavors (default open-source noop ads)
-gradle --no-daemon --max-workers=4 :app:assembleIrDirectDebug :app:assembleGlobalStoreDebug
+[Website & Direct APK](https://tory.ir/deals) · [Releases](https://github.com/kordeviant/pms/releases) · [Architecture](#-architecture) · [Why It's Safe](#-why-its-safe) · [iOS Shortcut Bridge](#-ios--web-support-zero-server) · [Build](#-build--test)
 
-# Select an ad adapter module
-gradle --no-daemon --max-workers=4 -PpmsAdProvider=tapsell-plus :app:assembleIrDirectDebug
-gradle --no-daemon --max-workers=4 -PpmsAdProvider=adivery :app:assembleIrDirectDebug
-gradle --no-daemon --max-workers=4 -PpmsAdProvider=admob :app:assembleGlobalStoreDebug
+</div>
+
+---
+
+## Screenshots
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="docs/screenshots/feed-dark-fa.png" width="250" alt="Persian Dark Mode feed with 3-up hero carousel and value sort" /><br/><sub><b>Persian Dark Mode</b> · 3-up carousel, value-only colors</sub></td>
+      <td align="center"><img src="docs/screenshots/sheet-light-en.png" width="250" alt="English Light Mode detail BottomSheet with masked code" /><br/><sub><b>Auto English Light Mode</b> · Detail sheet & redacted SMS</sub></td>
+      <td align="center"><img src="docs/screenshots/privacy-and-ios.png" width="250" alt="Smart background alerts, security guarantees, and iOS Shortcut flow" /><br/><sub><b>Privacy &amp; iOS Bridge</b> · Smart alerts &amp; <code>#sms=</code> flow</sub></td>
+    </tr>
+  </table>
+  <sub><i>All screenshots use synthetic demo data — zero personal SMS or real user coupon codes.</i></sub>
+</div>
+
+---
+
+## Goals & Why This Exists
+
+Every month, real discount codes worth millions of Toman get buried under noisy promotional SMS messages — expired before you remember to use them when opening Digikala, Snapp, Snappfood, Okala, Tapsi, or Technolife.
+
+**Closed-source SMS readers ask for too much trust.** Our goals:
+
+1. **Zero-cloud privacy:** Parse promotional SMS completely on-device so raw message bodies never leave your phone.
+2. **Real value ranking:** Separate **monetary value** (e.g., `1.5M Toman`) from **time urgency** so huge deals always stand out.
+3. **Smart auto-language & theming:** Automatically detects **Persian (`fa` RTL)** vs **English (`en` LTR)** (checking OS locales → enabled Persian IME → `Asia/Tehran` timezone) with full **Dark / Light Material 3 parity** and a manual switcher in Settings.
+4. **Honest, auditable monetization:** All ad adapters live in isolated modules behind `:ad-api`; public source compiles with zero secrets using `:ad-noop`.
+5. **Global multi-flavor foundation:** One clean codebase serving both direct APK (`irDirect`) and Play-compliant (`globalStore`) releases.
+
+---
+
+## Why It's Safe
+
+| Guarantee | Tory Deals (`com.tory.pms`) | Typical closed-source SMS apps |
+|---|---|---|
+| Raw SMS sent to servers | **Never (0 bytes)** | Often uploaded for "cloud parsing" |
+| `:core-parser` & `:core-ai` `INTERNET` permission | **None (pure Kotlin JVM)** | Bundled with analytics/network SDKs |
+| Stored raw SMS bodies | **None** (read on-demand only in viewer) | Plaintext local DB or cloud backup |
+| Local promo vault encryption | **Android Keystore AES-256-GCM envelope** | Unencrypted SQLite |
+| Self-updater integrity (`irDirect`) | **HTTPS-only + strict `SHA-256` gate** | Unverified APK downloads |
+| Google Play flavor (`globalStore`) | **Zero `READ_SMS` / `RECEIVE_SMS` / `REQUEST_INSTALL_PACKAGES`** | Single bloated permission set |
+| Source code & CI | **Open-source + reproducible R8 builds** | Black box |
+
+> **Never hidden VPNs or fake geo-routing.** Official releases inject only signing keys and ad unit IDs via GitHub Actions Secrets (`.github/workflows/release.yml`).
+
+---
+
+## Key Features
+
+- **Zero-click delta sync:** Automatically analyzes your SMS inbox in fast batched passes (~3,030 encrypted promos / 15s via `env1:` envelope encryption) and reacts to new promos instantly.
+- **136 KB INT8 on-device Persian AI (`:core-ai`):** Pure-Kotlin hashed-ngram model (`is_promo` 99.3% val, `expiry_intent` 95.4% unseen slang FP32=INT8, `category` 83.7%) paired with exact `JalaliCalendar` date resolution.
+- **Value vs Expiry UI:** Segmented sort bar (**Highest Value** / **Expiring Soon**), **strict Value-only 3-dot color key** (`500K+` / `150K+` / `50K+`), **3-up horizontal hero carousel**, scannable vertical rows, and a Material 3 detail BottomSheet with an explicit **Not used / Used** checkbox.
+- **Battery-safe smart alerts:** Detects foreground merchant apps (`com.digikala.firebolt`, `cab.snapp.passenger`, `com.okala`, etc.) using screen-on-only polling (`PromoWatcherService`) and triggers localized heads-up notifications (plus an **opt-in** floating overlay bubble).
+- **Remote-weighted A/B ad waterfall (`:ad-ir-waterfall`):** Single APK supporting `Adivery 4.10.0 ⇄ Tapsell Plus 2.3.3 → House-Ad Sponsor Dialog` with timeout fallback so failed/no-fill ads never block your code.
+- **Evergreen one-click self-updater (`irDirect`):** Reads `https://tory.ir/releases/pms/apps.json`, verifies `SHA-256`, and launches the Android system `PackageInstaller` via `FileProvider`.
+
+---
+
+## iOS & Web Support (Zero Server)
+
+Apple blocks all third-party apps, PWAs, and MCP servers from reading the iOS SMS inbox directly. Instead, **[`tory.ir/deals`](https://tory.ir/deals)** ships a **100% browser-local analyzer + Apple Shortcuts bridge**:
+
+1. Set up an iOS **Shortcuts Automation → Message** matching `تخفیف` or `کد`.
+2. URL-encode `Shortcut Input` and append it to **`https://tory.ir/deals#sms=`**.
+3. Because everything after **`#`** is a **URL fragment**, browsers **never send it to nginx or server logs** — parsing happens completely locally inside Safari, the raw SMS is discarded, and only the structured promo is saved on-device.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    SMS["Device SMS / Notifications"] --> P[":core-parser<br/>(Pure Kotlin, NO INTERNET)"]
+    SMS --> AI[":core-ai<br/>(136 KB INT8 Persian ML)"]
+    P --> S[":core-storage<br/>(Keystore AES-256-GCM)"]
+    AI --> S
+    S --> UI[":app<br/>(Material 3 RTL/LTR)"]
+    S --> BG[":core-bg<br/>(Smart Alerts / Opt-in Overlay)"]
+    UI --> AD[":ad-api<br/>(noop | ir-waterfall | admob)"]
 ```
 
-See [`.github/workflows/release.yml`](.github/workflows/release.yml) for CI secret injection (`AD_PROVIDER`, ad zone IDs, keystore) and SHA-256 release publishing.
+| Module | Purpose |
+|---|---|
+| `:app` | Android app (`com.tory.pms`), flavors `irDirect` & `globalStore`, auto-language Material 3 UI, Evergreen updater |
+| `:core-parser` | Pure Kotlin JVM normalizer, Jalali/relative date engine, body-first merchant catalog, scorer (zero network) |
+| `:core-ai` | Pure Kotlin 136 KB INT8 quantized Persian SMS classifier (`ml/train_promo_ml.py` training pipeline) |
+| `:core-storage` | Android Keystore AES-256-GCM envelope-encrypted SQLite store (zero raw SMS bodies stored) |
+| `:core-bg` | Screen-on-only `PromoWatcherService`, cooldown/mute store, notification trigger & listener, opt-in overlay |
+| `:ad-api` | Pure-JVM `AdProvider`, `AdGateController` (timeout + fallback), and `WaterfallOrder` A/B selector |
+| `:ad-noop` | Default zero-SDK, zero-secret open-source adapter |
+| `:ad-ir-waterfall` | Single-APK remote-weighted `Adivery ⇄ Tapsell Plus → House Ad` waterfall (`irDirect`) |
+| `:ad-tapsell-plus` / `:ad-adivery` | Standalone Iran ad SDK adapters |
+| `:ad-admob` | Google AdMob + UMP consent adapter (`globalStore`) |
+
+---
+
+## Build & Test
+
+```bash
+# Run all unit tests (pure-JVM + Android flavors)
+gradle --no-daemon --max-workers=4 :core-parser:test :core-ai:test :ad-api:test :app:testIrDirectDebugUnitTest :app:testGlobalStoreDebugUnitTest
+
+# Build both flavors (open-source zero-secret :ad-noop)
+gradle --no-daemon --max-workers=4 :app:assembleIrDirectDebug :app:assembleGlobalStoreDebug
+
+# Build single-APK Iran waterfall (requires local ad-secrets.properties or CI env vars)
+gradle --no-daemon --max-workers=4 -PpmsAdProvider=ir-waterfall -PenableWaterfallSdks=true :app:assembleIrDirectDebug
+```
+
+## Project Tracking & Releases
+
+- Roadmap & architecture decisions live in Git under [`.gsd/`](.gsd/ROADMAP.md) and [`AGENTS.md`](AGENTS.md).
+- Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build a signed R8 APK, compute `SHA-256`, generate `apps.json`, and publish a GitHub Release automatically.
+- Direct download & live web/iOS analyzer: **[https://tory.ir/deals](https://tory.ir/deals)**.
+
+---
+
+<div align="center">
+  <b>If this project helps you save money without sacrificing your privacy, consider giving it a ⭐!</b>
+</div>
