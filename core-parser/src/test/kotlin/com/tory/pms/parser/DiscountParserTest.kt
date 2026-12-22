@@ -225,6 +225,16 @@ class DiscountParserTest {
     }
 
     @Test
+    fun threeMillionDealOutranksSmallerExpiringSoonDeal() {
+        val big = parser.parse("TechnoLife", "تخفیف ۳ میلیون تومان کد: BIG3M", nowMs - 5L * 86_400_000L, nowMs)!!
+        val smallUrgent = parser.parse("Snapp", "تخفیف ۵۰ هزار تومان کد: SML50K تا ۲ ساعت", nowMs, nowMs)!!
+        assertTrue("Expected 3M (${big.score}) > 50K urgent (${smallUrgent.score})", big.score > smallUrgent.score)
+
+        val oneM = parser.parse("TechnoLife", "تخفیف ۱ میلیون تومان کد: BIG1M", nowMs, nowMs)!!
+        assertTrue("Expected 3M (${big.score}) > 1M (${oneM.score})", big.score > oneM.score)
+    }
+
+    @Test
     fun scorerRanksHigherRecentDiscountFirst() {
         val hot = parser.parse("Snapp", "اسنپ ۵۰% تخفیف کد: HOT50", nowMs, nowMs)!!
         val oldSmall = parser.parse("Okala", "اکالا ۱۰% تخفیف کد: LOW10", nowMs - 10L * 86_400_000L, nowMs)!!

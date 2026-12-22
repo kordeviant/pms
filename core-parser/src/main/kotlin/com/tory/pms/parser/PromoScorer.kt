@@ -5,47 +5,48 @@ import kotlin.math.min
 
 class PromoScorer {
     fun score(promo: ParsedPromo, nowMs: Long = System.currentTimeMillis()): Double {
+        // Value heat (primary axis): huge monetary deals (e.g. 1M, 3M Toman) MUST clearly outrank smaller ones
+        // regardless of whether they are expiring soon.
         var s = when (promo.discountType) {
             DiscountType.PERCENT -> {
-                // Demote vague "90%..99% sale hype" when no cap/fixed code amount is confirmed
-                if (promo.discountValue >= 90L && promo.maxCap == null) 35.0
+                val base = if (promo.discountValue >= 90L && promo.maxCap == null) 35.0
                 else promo.discountValue.toDouble() * 1.4
+                val capBonus = promo.maxCap?.let { capScore(it, promo.currency) * 0.65 } ?: 0.0
+                base + capBonus
             }
-            DiscountType.FIXED_AMOUNT -> when (promo.currency) {
-                "TOMAN" -> min(120.0, promo.discountValue / 2500.0)
-                "RIAL" -> min(120.0, promo.discountValue / 25000.0)
-                "AED", "OMR", "USD" -> min(120.0, promo.discountValue * 4.0)
-                else -> min(80.0, promo.discountValue / 1000.0)
-            }
+            DiscountType.FIXED_AMOUNT -> capScore(promo.discountValue, promo.currency)
             DiscountType.FREE_DELIVERY -> 25.0
             DiscountType.UNKNOWN -> 10.0
         }
 
-        // Bonus for higher cap on percentage discounts
-        val cap = promo.maxCap
-        if (promo.discountType == DiscountType.PERCENT && cap != null && cap > 0) {
-            s += min(25.0, cap / 10_000.0)
-        }
-
-        // Recency decay: fresh SMS scores higher, decays over 30 days
+        // Recency decay (mild, never drowns out a 3M deal): decays over 30 days
         val ageHours = max(0.0, (nowMs - promo.receivedAtMs) / 3_600_000.0)
-        val freshnessBonus = max(0.0, 30.0 - (ageHours / 24.0))
+        val freshnessBonus = max(0.0, 20.0 - (ageHours / 36.0))
         s += freshnessBonus
 
-        // Active-window intelligence: strongly demote expired promos, boost expiring-soon active ones
+        // Time urgency (secondary axis / tie-breaker): demote expired heavily, slight nudge if expiring soon
         val exp = promo.expiresAtMs
         if (exp != null) {
             val hoursLeft = (exp - nowMs) / 3_600_000.0
             when {
-                hoursLeft < 0.0 -> s -= 200.0
-                hoursLeft <= 48.0 -> s += 15.0
-                else -> s += 5.0
+                hoursLeft < 0.0 -> s -= 300.0
+                hoursLeft <= 48.0 -> s += 12.0
+                else -> s += 3.0
             }
         }
 
-        // Strong penalty for already-used codes
-        if (promo.used) s -= 100.0
-
+        if (promo.used) s -= 200.0
         return s
+    }
+
+    private fun capScore(amount: Long, currency: String): Double = when (currency) {
+        "TOMAN" -> when {
+            amount <= 300_000L -> amount / 3_000.0                          // 0..100
+            amount <= 1_500_000L -> 100.0 + (amount - 300_000L) / 24_000.0  // 100..150
+            else -> min(210.0, 150.0 + (amount - 1_500_000L) / 50_000.0)    // 150..210 (3M clearly > 1M!)
+        }
+        "RIAL" -> capScore(amount / 10L, "TOMAN")
+        "AED", "OMR", "USD" -> min(200.0, amount * 4.5)
+        else -> min(120.0, amount / 1_500.0)
     }
 }

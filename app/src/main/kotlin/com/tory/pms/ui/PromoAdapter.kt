@@ -100,12 +100,14 @@ class PromoAdapter(
                 DiscountType.UNKNOWN -> if (isFa) "تخفیف" else "DEAL"
             }
 
-            // Concise expiry or cap micro-line
+            // Concise TIME URGENCY micro-line (separate axis from value heat color!)
             b.categoryAndExpiry.text = buildMicroMeta(promo, nowMs, isActive, isFa)
+            val expHoursLeft = promo.expiresAtMs?.let { (it - nowMs) / 3_600_000L }
             b.categoryAndExpiry.setTextColor(
                 when {
                     !isActive -> ContextCompat.getColor(ctx, R.color.pms_rose_text)
-                    promo.expiresAtMs != null -> accentText
+                    expHoursLeft != null && expHoursLeft <= 24L -> ContextCompat.getColor(ctx, R.color.heat_blazing_text)
+                    expHoursLeft != null && expHoursLeft <= 72L -> ContextCompat.getColor(ctx, R.color.heat_hot_text)
                     else -> ContextCompat.getColor(ctx, R.color.pms_muted)
                 }
             )
@@ -144,16 +146,19 @@ class PromoAdapter(
 
         private fun computeHeat(promo: ParsedPromo, isActive: Boolean): HeatLevel {
             if (!isActive || promo.used) return HeatLevel.COOL
+            // Purely VALUE / COST heat — independent of expiry urgency (3M Toman is ALWAYS blazing!)
             val tomanValue = when {
                 promo.discountType == DiscountType.FIXED_AMOUNT && promo.currency == "TOMAN" -> promo.discountValue
+                promo.discountType == DiscountType.FIXED_AMOUNT && promo.currency == "RIAL" -> promo.discountValue / 10L
                 promo.maxCap != null -> promo.maxCap!!
                 else -> 0L
             }
             val pct = if (promo.discountType == DiscountType.PERCENT) promo.discountValue else 0L
+            val isHypeOnly = promo.discountType == DiscountType.PERCENT && pct >= 90L && promo.maxCap == null
             return when {
-                promo.score >= 95.0 || pct >= 50L || tomanValue >= 500_000L -> HeatLevel.BLAZING
-                promo.score >= 55.0 || pct >= 25L || tomanValue >= 150_000L -> HeatLevel.HOT
-                promo.score >= 25.0 || pct >= 10L || tomanValue >= 50_000L || promo.freeDelivery -> HeatLevel.GOOD
+                !isHypeOnly && (tomanValue >= 500_000L || pct >= 45L) -> HeatLevel.BLAZING
+                !isHypeOnly && (tomanValue >= 150_000L || pct >= 25L) -> HeatLevel.HOT
+                tomanValue >= 50_000L || pct >= 10L || promo.freeDelivery || isHypeOnly -> HeatLevel.GOOD
                 else -> HeatLevel.COOL
             }
         }
@@ -180,8 +185,9 @@ class PromoAdapter(
                 if (diff < 0L) return if (isFa) "منقضی" else "Expired"
                 val hrs = diff / 3_600_000L
                 return when {
-                    hrs < 1L -> if (isFa) "<۱ ساعت" else "<1h"
-                    hrs < 24L -> if (isFa) "$hrs ساعت" else "${hrs}h"
+                    hrs < 1L -> if (isFa) "⏰ <۱ ساعت" else "⏰ <1h"
+                    hrs <= 24L -> if (isFa) "⏰ $hrs ساعت" else "⏰ ${hrs}h"
+                    hrs <= 72L -> if (isFa) "⏳ ${hrs / 24L} روز" else "⏳ ${hrs / 24L}d"
                     else -> if (isFa) "${hrs / 24L} روز" else "${hrs / 24L}d"
                 }
             }

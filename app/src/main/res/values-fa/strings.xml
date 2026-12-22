@@ -32,7 +32,7 @@
     <string name="ad_continue_unlock">نمایش کد</string>
     <string name="code_hidden_hint">(کد پس از نمایش تبلیغ آشکار می‌شود)</string>
     <string name="heat_section_title">داغ‌ترین تخفیف‌ها</string>
-    <string name="heat_legend">🔥 بسیار داغ • داغ • خوب</string>
+    <string name="heat_legend">رنگ = ارزش تخفیف 🔥 • ⏰ = رو به انقضا</string>
     <string name="btn_short_reveal">نمایش</string>
     <string name="btn_short_copy">کپی</string>
     <string name="cb_short_unused">استفاده نشده</string>

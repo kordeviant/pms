@@ -32,7 +32,7 @@
     <string name="ad_continue_unlock">Reveal code</string>
     <string name="code_hidden_hint">(code hidden until ad completes)</string>
     <string name="heat_section_title">Hottest deals</string>
-    <string name="heat_legend">🔥 Hot • Warm • Good</string>
+    <string name="heat_legend">Color = Value 🔥 • ⏰ = Ending soon</string>
     <string name="btn_short_reveal">Reveal</string>
     <string name="btn_short_copy">Copy</string>
     <string name="cb_short_unused">Unused</string>
