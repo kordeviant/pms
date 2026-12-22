@@ -24,4 +24,25 @@
     <color name="pms_chip_bg_checked">#0F766E</color>
     <color name="pms_chip_text">#1E293B</color>
     <color name="pms_on_primary">#FFFFFF</color>
+
+    <!-- Heat intensity scale (Light) -->
+    <color name="heat_blazing_bar">#E11D48</color>
+    <color name="heat_blazing_bg">#FFF1F2</color>
+    <color name="heat_blazing_stroke">#FDA4AF</color>
+    <color name="heat_blazing_text">#BE123C</color>
+
+    <color name="heat_hot_bar">#EA580C</color>
+    <color name="heat_hot_bg">#FFFBEB</color>
+    <color name="heat_hot_stroke">#FCD34D</color>
+    <color name="heat_hot_text">#B45309</color>
+
+    <color name="heat_good_bar">#0D9488</color>
+    <color name="heat_good_bg">#F0FDFA</color>
+    <color name="heat_good_stroke">#5EEAD4</color>
+    <color name="heat_good_text">#0F766E</color>
+
+    <color name="heat_cool_bar">#94A3B8</color>
+    <color name="heat_cool_bg">#FFFFFF</color>
+    <color name="heat_cool_stroke">#CBD5E1</color>
+    <color name="heat_cool_text">#475569</color>
 </resources>

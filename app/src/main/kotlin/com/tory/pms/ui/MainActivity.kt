@@ -72,7 +72,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         )
-        binding.promoRecycler.layoutManager = LinearLayoutManager(this)
+        binding.promoRecycler.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.promoRecycler.adapter = adapter
 
         setupMerchantChips()
@@ -215,7 +216,7 @@ class MainActivity : AppCompatActivity() {
                         com.tory.pms.parser.DigitNormalizer.normalize(promo.merchantNameFa).lowercase().contains(normQuery) ||
                         promo.code.lowercase().contains(normQuery) ||
                         (promo.rawExpiryText?.lowercase()?.contains(normQuery) == true)
-                }
+                }.sortedByDescending { it.score }
                 filtered to computeDashboardStats(activeUnused)
             }
             updateDashboard(stats)

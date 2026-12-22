@@ -1,9 +1,9 @@
 package com.tory.pms.ui
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -11,7 +11,7 @@ import com.tory.pms.R
 import com.tory.pms.databinding.ItemPromoBinding
 import com.tory.pms.parser.DiscountType
 import com.tory.pms.parser.ParsedPromo
-import com.tory.pms.parser.PromoCategory
+import java.util.Locale
 import kotlin.math.abs
 
 class PromoAdapter(
@@ -24,6 +24,8 @@ class PromoAdapter(
 
     private var items: List<ParsedPromo> = emptyList()
 
+    private enum class HeatLevel { BLAZING, HOT, GOOD, COOL }
+
     fun submitList(list: List<ParsedPromo>) {
         items = list
         notifyDataSetChanged()
@@ -31,6 +33,16 @@ class PromoAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val binding = ItemPromoBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        // Compute exact tile width so 3 promo cards fit neatly side-by-side in the horizontal list
+        val dm = parent.resources.displayMetrics
+        val parentWidth = if (parent.width > 0) parent.width else dm.widthPixels - (28 * dm.density).toInt()
+        val gapPx = (8 * dm.density).toInt()
+        val tileWidth = ((parentWidth - gapPx * 3) / 3).coerceAtLeast((96 * dm.density).toInt())
+        val lp = (binding.root.layoutParams as? ViewGroup.MarginLayoutParams)
+            ?: ViewGroup.MarginLayoutParams(tileWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.width = tileWidth
+        lp.marginEnd = gapPx
+        binding.root.layoutParams = lp
         return Holder(binding)
     }
 
@@ -48,6 +60,27 @@ class PromoAdapter(
             val isActive = promo.isActive(nowMs)
             val unlocked = isUnlocked(promo.dedupHash)
 
+            val heat = computeHeat(promo, isActive)
+            val (barRes, bgRes, strokeRes, textRes) = when (heat) {
+                HeatLevel.BLAZING -> listOf(R.color.heat_blazing_bar, R.color.heat_blazing_bg, R.color.heat_blazing_stroke, R.color.heat_blazing_text)
+                HeatLevel.HOT -> listOf(R.color.heat_hot_bar, R.color.heat_hot_bg, R.color.heat_hot_stroke, R.color.heat_hot_text)
+                HeatLevel.GOOD -> listOf(R.color.heat_good_bar, R.color.heat_good_bg, R.color.heat_good_stroke, R.color.heat_good_text)
+                HeatLevel.COOL -> listOf(R.color.heat_cool_bar, R.color.heat_cool_bg, R.color.heat_cool_stroke, R.color.heat_cool_text)
+            }
+
+            val barColor = ContextCompat.getColor(ctx, barRes)
+            val accentText = ContextCompat.getColor(ctx, textRes)
+            b.heatBar.setBackgroundColor(barColor)
+            b.cardRoot.setCardBackgroundColor(ContextCompat.getColor(ctx, bgRes))
+            b.cardRoot.strokeColor = ContextCompat.getColor(ctx, strokeRes)
+            b.discountBadge.setTextColor(accentText)
+            b.heatIcon.text = when (heat) {
+                HeatLevel.BLAZING -> "🔥"
+                HeatLevel.HOT -> "⚡"
+                HeatLevel.GOOD -> ""
+                HeatLevel.COOL -> ""
+            }
+
             val brand = if (isFa) promo.merchantNameFa else promo.merchantName
             b.merchantTitle.text = brand
 
@@ -59,82 +92,48 @@ class PromoAdapter(
                 b.brandAvatar.background = avatarBg
             }
 
-            val catLabel = categoryLabel(promo.category, isFa)
-            val statusText = formatExpiryStatus(promo.expiresAtMs, nowMs, isFa)
-            val subParts = buildList {
-                catLabel?.let { add(it) }
-                if (statusText != null) add(statusText)
-                else if (promo.rawExpiryText != null) add(promo.rawExpiryText!!)
-                else if (!isActive) add(if (isFa) "احتمالاً منقضی (>۱۴ روز)" else "Likely expired (>14d)")
-                else add(if (isFa) "تاریخ نامشخص (تازه)" else "Recent • no date")
-            }
-            b.categoryAndExpiry.text = subParts.joinToString(" • ")
-            val subColor = when {
-                !isActive -> ContextCompat.getColor(ctx, R.color.pms_rose_text)
-                promo.expiresAtMs != null -> ContextCompat.getColor(ctx, R.color.pms_emerald_text)
-                else -> ContextCompat.getColor(ctx, R.color.pms_muted)
-            }
-            b.categoryAndExpiry.setTextColor(subColor)
-
-            val pillBg = (b.discountBadge.background as? GradientDrawable)?.mutate() as? GradientDrawable
-            when (promo.discountType) {
-                DiscountType.PERCENT -> {
-                    b.discountBadge.text = if (isFa) "٪${promo.discountValue} تخفیف" else "${promo.discountValue}% OFF"
-                    pillBg?.setColor(ContextCompat.getColor(ctx, R.color.pms_badge_bg))
-                    b.discountBadge.setTextColor(ContextCompat.getColor(ctx, R.color.pms_badge_text))
-                }
-                DiscountType.FIXED_AMOUNT -> {
-                    val unit = if (isFa && promo.currency == "TOMAN") "تومان" else promo.currency
-                    b.discountBadge.text = "%,d %s".format(promo.discountValue, unit)
-                    pillBg?.setColor(ContextCompat.getColor(ctx, R.color.pms_emerald_bg))
-                    b.discountBadge.setTextColor(ContextCompat.getColor(ctx, R.color.pms_emerald_text))
-                }
-                DiscountType.FREE_DELIVERY -> {
-                    b.discountBadge.text = if (isFa) "ارسال رایگان" else "FREE DELIVERY"
-                    pillBg?.setColor(ContextCompat.getColor(ctx, R.color.pms_blue_bg))
-                    b.discountBadge.setTextColor(ContextCompat.getColor(ctx, R.color.pms_blue_text))
-                }
-                DiscountType.UNKNOWN -> {
-                    b.discountBadge.text = if (isFa) "پیشنهاد" else "PROMO"
-                    pillBg?.setColor(ContextCompat.getColor(ctx, R.color.pms_blue_bg))
-                    b.discountBadge.setTextColor(ContextCompat.getColor(ctx, R.color.pms_blue_text))
-                }
-            }
-            if (pillBg != null) b.discountBadge.background = pillBg
-
-            val metaParts = buildList {
-                promo.maxCap?.let { add(if (isFa) "سقف %,d ت".format(it) else "Max %,d".format(it)) }
-                promo.minOrder?.let { add(if (isFa) "حداقل خرید %,d ت".format(it) else "Min %,d".format(it)) }
-                promo.scopeTags.forEach { add(it) }
-            }
-            if (metaParts.isNotEmpty()) {
-                b.metaText.visibility = View.VISIBLE
-                b.metaText.text = metaParts.joinToString("  •  ")
-            } else {
-                b.metaText.visibility = View.GONE
+            // Compact high-impact discount label
+            b.discountBadge.text = when (promo.discountType) {
+                DiscountType.PERCENT -> if (isFa) "٪${promo.discountValue}" else "${promo.discountValue}%"
+                DiscountType.FIXED_AMOUNT -> formatCompactAmount(promo.discountValue, promo.currency, isFa)
+                DiscountType.FREE_DELIVERY -> if (isFa) "ارسال رایگان" else "FREE"
+                DiscountType.UNKNOWN -> if (isFa) "تخفیف" else "DEAL"
             }
 
-            // Ad-gated code box: mask code until user watches an ad / sponsor card
+            // Concise expiry or cap micro-line
+            b.categoryAndExpiry.text = buildMicroMeta(promo, nowMs, isActive, isFa)
+            b.categoryAndExpiry.setTextColor(
+                when {
+                    !isActive -> ContextCompat.getColor(ctx, R.color.pms_rose_text)
+                    promo.expiresAtMs != null -> accentText
+                    else -> ContextCompat.getColor(ctx, R.color.pms_muted)
+                }
+            )
+
+            // Ad-gated compact code chip
             if (unlocked) {
                 b.codeText.text = promo.code
-                b.codeHintText.text = ctx.getString(R.string.tap_sms_short)
-                b.btnUseCode.text = ctx.getString(R.string.btn_use_code)
-                b.codeBox.setOnClickListener { onCardClick(promo) }
+                b.btnUseCode.text = ctx.getString(R.string.btn_short_copy)
+                b.codeText.setOnClickListener { onCardClick(promo) }
             } else {
                 b.codeText.text = maskCode(promo.code)
-                b.codeHintText.text = ctx.getString(R.string.tap_reveal_ad)
-                b.btnUseCode.text = ctx.getString(R.string.btn_reveal_and_copy)
-                b.codeBox.setOnClickListener { onRevealClick(promo) }
+                b.btnUseCode.text = ctx.getString(R.string.btn_short_reveal)
+                b.codeText.setOnClickListener { onRevealClick(promo) }
             }
 
-            b.root.alpha = if (promo.used || !isActive) 0.58f else 1f
+            // Color CTA button to match heat intensity for hot/blazing deals (crisp white text!)
+            val ctaColor = when (heat) {
+                HeatLevel.BLAZING -> ContextCompat.getColor(ctx, R.color.heat_blazing_bar)
+                HeatLevel.HOT -> ContextCompat.getColor(ctx, R.color.heat_hot_bar)
+                HeatLevel.GOOD, HeatLevel.COOL -> ContextCompat.getColor(ctx, R.color.pms_primary)
+            }
+            b.btnUseCode.backgroundTintList = ColorStateList.valueOf(ctaColor)
+
+            b.root.alpha = if (promo.used || !isActive) 0.55f else 1f
 
             b.cbUsed.setOnCheckedChangeListener(null)
             b.cbUsed.isChecked = promo.used
-            b.cbUsed.text = ctx.getString(if (promo.used) R.string.status_used else R.string.status_unused)
-            b.cbUsed.setTextColor(
-                ContextCompat.getColor(ctx, if (promo.used) R.color.pms_primary_dark else R.color.pms_muted)
-            )
+            b.cbUsed.text = ctx.getString(if (promo.used) R.string.cb_short_used else R.string.cb_short_unused)
             b.cbUsed.setOnCheckedChangeListener { _, checked ->
                 onMarkUsedClick(promo, checked)
             }
@@ -143,11 +142,57 @@ class PromoAdapter(
             b.btnUseCode.setOnClickListener { onUseClick(promo) }
         }
 
-        private fun maskCode(code: String): String {
-            if (code.length <= 2) return "••••"
-            val prefix = code.take(2)
-            return prefix + "•".repeat((code.length - 2).coerceIn(4, 8))
+        private fun computeHeat(promo: ParsedPromo, isActive: Boolean): HeatLevel {
+            if (!isActive || promo.used) return HeatLevel.COOL
+            val tomanValue = when {
+                promo.discountType == DiscountType.FIXED_AMOUNT && promo.currency == "TOMAN" -> promo.discountValue
+                promo.maxCap != null -> promo.maxCap!!
+                else -> 0L
+            }
+            val pct = if (promo.discountType == DiscountType.PERCENT) promo.discountValue else 0L
+            return when {
+                promo.score >= 95.0 || pct >= 50L || tomanValue >= 500_000L -> HeatLevel.BLAZING
+                promo.score >= 55.0 || pct >= 25L || tomanValue >= 150_000L -> HeatLevel.HOT
+                promo.score >= 25.0 || pct >= 10L || tomanValue >= 50_000L || promo.freeDelivery -> HeatLevel.GOOD
+                else -> HeatLevel.COOL
+            }
         }
+
+        private fun formatCompactAmount(value: Long, currency: String, isFa: Boolean): String {
+            if (currency != "TOMAN") return "%,d %s".format(value, currency)
+            return when {
+                value >= 1_000_000L -> {
+                    val m = value / 1_000_000.0
+                    val s = if (m % 1.0 == 0.0) m.toInt().toString() else String.format(Locale.US, "%.1f", m)
+                    if (isFa) "$s م ت" else "${s}M"
+                }
+                value >= 1_000L -> {
+                    val k = value / 1_000L
+                    if (isFa) "$k هـ ت" else "${k}K"
+                }
+                else -> value.toString()
+            }
+        }
+
+        private fun buildMicroMeta(promo: ParsedPromo, nowMs: Long, isActive: Boolean, isFa: Boolean): String {
+            promo.expiresAtMs?.let { exp ->
+                val diff = exp - nowMs
+                if (diff < 0L) return if (isFa) "منقضی" else "Expired"
+                val hrs = diff / 3_600_000L
+                return when {
+                    hrs < 1L -> if (isFa) "<۱ ساعت" else "<1h"
+                    hrs < 24L -> if (isFa) "$hrs ساعت" else "${hrs}h"
+                    else -> if (isFa) "${hrs / 24L} روز" else "${hrs / 24L}d"
+                }
+            }
+            promo.maxCap?.let {
+                return (if (isFa) "تا " else "≤") + formatCompactAmount(it, promo.currency, isFa)
+            }
+            return if (!isActive) (if (isFa) "قدیمی" else "Old") else (if (isFa) "تازه" else "New")
+        }
+
+        private fun maskCode(code: String): String =
+            if (code.length <= 2) "••••" else code.take(2) + "•••"
 
         private fun brandColor(merchantId: String): Int = when (merchantId) {
             "digikala" -> Color.parseColor("#EF4056")
@@ -163,33 +208,6 @@ class PromoAdapter(
             "banimode" -> Color.parseColor("#059669")
             "divar" -> Color.parseColor("#B91C1C")
             else -> palette[abs(merchantId.hashCode()) % palette.size]
-        }
-
-        private fun categoryLabel(category: PromoCategory, isFa: Boolean): String? = when (category) {
-            PromoCategory.RIDE -> if (isFa) "سفر" else "Ride"
-            PromoCategory.FOOD -> if (isFa) "غذا" else "Food"
-            PromoCategory.SUPERMARKET -> if (isFa) "سوپرمارکت" else "Grocery"
-            PromoCategory.SHOPPING -> if (isFa) "خرید" else "Shopping"
-            PromoCategory.TRAVEL -> if (isFa) "بلیت و سفر" else "Travel"
-            PromoCategory.ENTERTAINMENT -> if (isFa) "سرگرمی" else "Media"
-            PromoCategory.TELECOM -> if (isFa) "اینترنت/موبایل" else "Telecom"
-            PromoCategory.FINTECH -> if (isFa) "مالی و اقساط" else "Fintech"
-            PromoCategory.GENERAL -> null
-        }
-
-        private fun formatExpiryStatus(expiresAtMs: Long?, nowMs: Long, isFa: Boolean): String? {
-            expiresAtMs ?: return null
-            val diffMs = expiresAtMs - nowMs
-            if (diffMs < 0L) return if (isFa) "منقضی‌شده" else "Expired"
-            val hoursLeft = diffMs / 3_600_000L
-            return when {
-                hoursLeft < 1L -> if (isFa) "فعال • کمتر از ۱ ساعت" else "Active • <1h left"
-                hoursLeft < 24L -> if (isFa) "فعال • $hoursLeft ساعت مانده" else "Active • ${hoursLeft}h left"
-                else -> {
-                    val daysLeft = hoursLeft / 24L
-                    if (isFa) "فعال • $daysLeft روز مانده" else "Active • ${daysLeft}d left"
-                }
-            }
         }
     }
 

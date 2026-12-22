@@ -31,6 +31,12 @@
     <string name="ad_wait_fmt">ادامه (%1$d ثانیه)</string>
     <string name="ad_continue_unlock">نمایش کد</string>
     <string name="code_hidden_hint">(کد پس از نمایش تبلیغ آشکار می‌شود)</string>
+    <string name="heat_section_title">داغ‌ترین تخفیف‌ها</string>
+    <string name="heat_legend">🔥 بسیار داغ • داغ • خوب</string>
+    <string name="btn_short_reveal">نمایش</string>
+    <string name="btn_short_copy">کپی</string>
+    <string name="cb_short_unused">استفاده نشده</string>
+    <string name="cb_short_used">استفاده‌شده</string>
     <string name="language_label">زبان برنامه</string>
     <string name="lang_auto">خودکار</string>
     <string name="lang_fa">فارسی</string>
