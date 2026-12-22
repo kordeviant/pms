@@ -74,7 +74,11 @@ class AdGateControllerTest {
             }
         }
         val gate = AdGateController(provider)
-        val res = gate.requestGate(Unit, AdRuntimeConfig(showAds = true), AdFormat.REWARDED)
+        val res = gate.requestGate(
+            Unit,
+            AdRuntimeConfig(showAds = true, interstitialUnitId = "test_interstitial"),
+            AdFormat.REWARDED
+        )
         assertEquals(AdResult.Shown, res)
         assertEquals(listOf(AdFormat.REWARDED, AdFormat.INTERSTITIAL), requested)
     }

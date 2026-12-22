@@ -1,9 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
 }
 
 val enableTapsellSdk = (findProperty("enableTapsellSdk") as String?)?.toBoolean() ?: false
+
+val localSecrets = Properties().apply {
+    val f = rootProject.file("ad-secrets.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun secret(key: String): String =
+    (System.getenv(key) ?: localSecrets.getProperty(key) ?: "").trim().replace("\"", "\\\"")
 
 android {
     namespace = "com.tory.pms.ads.tapsellplus"
@@ -13,21 +22,15 @@ android {
     defaultConfig {
         minSdk = 24
         buildConfigField("boolean", "SDK_ENABLED", enableTapsellSdk.toString())
-        buildConfigField(
-            "String",
-            "TAPSELL_APP_ID",
-            "\"${System.getenv("TAPSELL_APP_ID") ?: ""}\""
-        )
-        buildConfigField(
-            "String",
-            "TAPSELL_REWARDED_ZONE_ID",
-            "\"${System.getenv("TAPSELL_REWARDED_ZONE_ID") ?: ""}\""
-        )
-        buildConfigField(
-            "String",
-            "TAPSELL_INTERSTITIAL_ZONE_ID",
-            "\"${System.getenv("TAPSELL_INTERSTITIAL_ZONE_ID") ?: ""}\""
-        )
+        buildConfigField("String", "TAPSELL_APP_ID", "\"${secret("TAPSELL_APP_ID")}\"")
+        buildConfigField("String", "TAPSELL_REWARDED_ZONE_ID", "\"${secret("TAPSELL_REWARDED_ZONE_ID")}\"")
+        buildConfigField("String", "TAPSELL_INTERSTITIAL_ZONE_ID", "\"${secret("TAPSELL_INTERSTITIAL_ZONE_ID")}\"")
+    }
+
+    sourceSets {
+        getByName("main") {
+            kotlin.srcDirs(if (enableTapsellSdk) "src/sdkEnabled/kotlin" else "src/sdkDisabled/kotlin")
+        }
     }
 
     buildFeatures {
@@ -46,7 +49,7 @@ android {
 dependencies {
     api(project(":ad-api"))
     implementation(libs.kotlinx.coroutines.android)
-    // When enableTapsellSdk=true in private CI (after whitelisting com.tory.pms):
-    // implementation("ir.tapsell.plus:tapsell-plus-sdk-android:<verified-version>")
-    // implementation("com.adivery:sdk:<verified-version>")
+    if (enableTapsellSdk) {
+        implementation("ir.tapsell.plus:tapsell-plus-sdk-android:2.3.3")
+    }
 }

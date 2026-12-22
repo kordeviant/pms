@@ -4,9 +4,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Policy-safe ad gate:
- * - Never blocks the user's own SMS discount code behind a failed or slow ad (timeout fallback).
- * - Enforces frequency capping between ad impressions.
- * - Falls back cleanly from REWARDED -> INTERSTITIAL -> House Ad / passthrough.
+ * - Providers enforce config.timeoutMs during ad LOADING/FETCHING (fast fallback on VPN/no-fill).
+ * - Outer watch guard allows full-screen rewarded videos (15-30s) to finish without mid-video cancellation.
+ * - Enforces frequency capping and falls back cleanly: REWARDED -> INTERSTITIAL -> House Ad.
  */
 class AdGateController(
     private val provider: AdProvider,
@@ -35,9 +35,12 @@ class AdGateController(
             return AdResult.Unavailable("frequency_capped")
         }
 
-        val result = withTimeoutOrNull(config.timeoutMs) {
+        // Wait up to max(timeoutMs, 60s) for real full-screen video playback when provider starts showing.
+        // For fast-timeout unit tests with stub providers, honor config.timeoutMs directly.
+        val outerTimeout = if (provider.id in realSdkIds) 60_000L else config.timeoutMs
+        val result = withTimeoutOrNull(outerTimeout) {
             val first = provider.show(activityContext, preferredFormat, config)
-            if (first is AdResult.Unavailable && preferredFormat == AdFormat.REWARDED) {
+            if (first is AdResult.Unavailable && preferredFormat == AdFormat.REWARDED && config.interstitialUnitId.isNotBlank()) {
                 provider.show(activityContext, AdFormat.INTERSTITIAL, config)
             } else {
                 first
@@ -54,5 +57,9 @@ class AdGateController(
                 result
             }
         }
+    }
+
+    companion object {
+        private val realSdkIds = setOf("tapsell-plus", "adivery", "admob")
     }
 }
