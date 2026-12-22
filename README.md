@@ -24,9 +24,10 @@ No backend. No raw SMS uploads. Encrypted on-device vault. Auditable open-source
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="docs/screenshots/feed-dark-fa.png" width="250" alt="Persian Dark Mode feed with 3-up hero carousel and value sort" /><br/><sub><b>Persian Dark Mode</b> · 3-up carousel, value-only colors</sub></td>
-      <td align="center"><img src="docs/screenshots/sheet-light-en.png" width="250" alt="English Light Mode detail BottomSheet with masked code" /><br/><sub><b>Auto English Light Mode</b> · Detail sheet & redacted SMS</sub></td>
-      <td align="center"><img src="docs/screenshots/privacy-and-ios.png" width="250" alt="Smart background alerts, security guarantees, and iOS Shortcut flow" /><br/><sub><b>Privacy &amp; iOS Bridge</b> · Smart alerts &amp; <code>#sms=</code> flow</sub></td>
+      <td align="center"><img src="docs/screenshots/fa-1-feed.png" width="210" alt="Persian feed with unified status tabs and 3-up hero carousel" /><br/><sub><b>Persian RTL Feed</b> · Unified tabs &amp; value colors</sub></td>
+      <td align="center"><img src="docs/screenshots/en-1-feed.png" width="210" alt="Auto English feed with dynamic chips and 3-up carousel" /><br/><sub><b>Auto English Feed</b> · Dynamic chips &amp; clean sort</sub></td>
+      <td align="center"><img src="docs/screenshots/en-2-sheet.png" width="210" alt="Detail BottomSheet with masked code and redacted SMS" /><br/><sub><b>Detail Sheet</b> · Masked code &amp; on-demand SMS</sub></td>
+      <td align="center"><img src="docs/screenshots/en-3-privacy.png" width="210" alt="Smart background alerts, security matrix, and iOS Shortcut flow" /><br/><sub><b>Privacy &amp; iOS Bridge</b> · <code>#sms=</code> local flow</sub></td>
     </tr>
   </table>
   <sub><i>All screenshots use synthetic demo data — zero personal SMS or real user coupon codes.</i></sub>
