@@ -154,6 +154,7 @@
         android:layout_marginTop="14dp"
         android:background="@drawable/bg_coupon_code"
         android:gravity="center_vertical"
+        android:layoutDirection="ltr"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
@@ -165,10 +166,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginEnd="12dp"
             android:fontFamily="monospace"
-            android:letterSpacing="0.1"
+            android:gravity="start|center_vertical"
+            android:letterSpacing="0.08"
             android:textColor="@color/pms_text"
-            android:textSize="18sp"
+            android:textDirection="ltr"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
