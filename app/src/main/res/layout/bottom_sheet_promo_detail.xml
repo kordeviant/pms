@@ -12,10 +12,11 @@
         android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="16dp"
-        android:background="@color/pms_card_stroke" />
+        android:layout_marginBottom="18dp"
+        android:background="@drawable/bg_pill"
+        android:backgroundTint="@color/pms_muted" />
 
-    <!-- Header: Avatar + Brand + Category + Big Value Pill -->
+    <!-- Header: Avatar + Brand + Dot + Value Pill -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -28,7 +29,7 @@
             android:layout_height="46dp"
             android:background="@drawable/bg_brand_avatar"
             android:gravity="center"
-            android:textColor="@android:color/white"
+            android:textColor="@color/pms_text"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -54,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textColor="@color/pms_muted"
-                android:textSize="12.5sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <TextView
@@ -66,21 +67,86 @@
             android:paddingEnd="12dp"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
-            android:textSize="13sp"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Details tags (cap / min order / free delivery / uses) -->
+    <!-- Stitch 2-Column Cap / Min Order Metric Cards -->
+    <LinearLayout
+        android:id="@+id/sheetMetricsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/sheetMaxCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_metric_tile"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sheet_max_cap_label"
+                android:textColor="@color/pms_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/sheetMaxValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/pms_text"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/sheetMinCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_metric_tile"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sheet_min_order_label"
+                android:textColor="@color/pms_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/sheetMinValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/pms_text"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
     <TextView
         android:id="@+id/sheetDetails"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:textColor="@color/pms_muted"
-        android:textSize="12.5sp"
+        android:textSize="12sp"
         android:visibility="gone" />
 
-    <!-- Big Coupon Code Box -->
+    <!-- Dashed Coupon Code Box -->
     <LinearLayout
         android:id="@+id/sheetCodeBox"
         android:layout_width="match_parent"
@@ -91,8 +157,8 @@
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp">
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp">
 
         <TextView
             android:id="@+id/sheetCodeText"
@@ -101,7 +167,7 @@
             android:layout_weight="1"
             android:fontFamily="monospace"
             android:letterSpacing="0.1"
-            android:textColor="@color/pms_primary_dark"
+            android:textColor="@color/pms_text"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -117,28 +183,28 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="16dp"
         android:text="@string/sheet_sms_label"
         android:textColor="@color/pms_text"
-        android:textSize="12sp"
+        android:textSize="12.5sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/sheetSmsBody"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="@color/pms_code_bg"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_metric_tile"
         android:lineSpacingExtra="3dp"
-        android:padding="12dp"
-        android:textColor="@color/pms_text"
+        android:padding="13dp"
+        android:textColor="@color/pms_muted"
         android:textSize="12.5sp" />
 
-    <!-- Bottom actions: Checkbox + CTA -->
+    <!-- Bottom actions: Checkbox + Primary Indigo CTA -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -155,9 +221,11 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sheetBtnAction"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="46dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
             android:text="@string/btn_reveal_and_copy"
             android:textColor="@color/pms_on_primary"
             android:textSize="13.5sp"

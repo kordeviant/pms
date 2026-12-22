@@ -104,8 +104,7 @@ class MainActivity : AppCompatActivity() {
             onCardClick = { promo -> showDetailBottomSheet(promo) },
             onActionClick = { promo -> handleUseCode(promo) }
         )
-        binding.promoCarousel.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.promoCarousel.layoutManager = LinearLayoutManager(this)
         binding.promoCarousel.adapter = tileAdapter
 
         rowAdapter = PromoRowAdapter(
@@ -402,19 +401,21 @@ class MainActivity : AppCompatActivity() {
             if (showHeroRail) {
                 binding.topSectionHeader.visibility = View.VISIBLE
                 binding.valueLegendRow.visibility = View.VISIBLE
-                binding.promoCarousel.visibility = View.VISIBLE
-                tileAdapter.submitList(state.ordered.take(6))
+                binding.topDealsCard.visibility = View.VISIBLE
+                tileAdapter.submitList(state.ordered.take(3))
                 val rest = state.ordered.drop(3)
                 rowAdapter.submitList(rest)
+                binding.moreDealsCard.visibility = if (rest.isNotEmpty()) View.VISIBLE else View.GONE
                 binding.allDealsHeader.text = getString(R.string.all_deals_title)
                 binding.allDealsHeader.visibility = if (rest.isNotEmpty()) View.VISIBLE else View.GONE
             } else {
                 val hasItems = state.ordered.isNotEmpty()
                 binding.topSectionHeader.visibility = if (hasItems) View.VISIBLE else View.GONE
                 binding.valueLegendRow.visibility = if (hasItems) View.VISIBLE else View.GONE
-                binding.promoCarousel.visibility = View.GONE
+                binding.topDealsCard.visibility = View.GONE
                 tileAdapter.submitList(emptyList())
                 rowAdapter.submitList(state.ordered)
+                binding.moreDealsCard.visibility = if (hasItems) View.VISIBLE else View.GONE
                 binding.allDealsHeader.text = getString(
                     R.string.all_deals_count_title,
                     PromoUiHelper.localizeDigits(state.ordered.size.toString(), isFa)
@@ -563,6 +564,11 @@ class MainActivity : AppCompatActivity() {
         val brandTv = view.findViewById<TextView>(R.id.sheetBrand)
         val metaLine = view.findViewById<TextView>(R.id.sheetMetaLine)
         val valuePill = view.findViewById<TextView>(R.id.sheetValuePill)
+        val metricsRow = view.findViewById<LinearLayout>(R.id.sheetMetricsRow)
+        val maxCard = view.findViewById<LinearLayout>(R.id.sheetMaxCard)
+        val maxVal = view.findViewById<TextView>(R.id.sheetMaxValue)
+        val minCard = view.findViewById<LinearLayout>(R.id.sheetMinCard)
+        val minVal = view.findViewById<TextView>(R.id.sheetMinValue)
         val detailsTv = view.findViewById<TextView>(R.id.sheetDetails)
         val codeBox = view.findViewById<LinearLayout>(R.id.sheetCodeBox)
         val codeText = view.findViewById<TextView>(R.id.sheetCodeText)
@@ -574,10 +580,6 @@ class MainActivity : AppCompatActivity() {
         val brand = if (isFa) promo.merchantNameFa else promo.merchantName
         brandTv.text = brand
         avatar.text = brand.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
-        (avatar.background as? GradientDrawable)?.mutate()?.let {
-            (it as GradientDrawable).setColor(PromoUiHelper.brandColor(promo.merchantId))
-            avatar.background = it
-        }
 
         val cat = PromoUiHelper.categoryLabel(promo.category, isFa)
         val exp = PromoUiHelper.formatExpiry(promo, nowMs, isFa)
@@ -592,14 +594,21 @@ class MainActivity : AppCompatActivity() {
             valuePill.background = it
         }
 
-        val tags = buildList {
-            promo.maxCap?.let { add(if (isFa) "سقف ${PromoUiHelper.formatNumber(it, true)} تومان" else "Max ${PromoUiHelper.formatNumber(it, false)}") }
-            promo.minOrder?.let { add(if (isFa) "حداقل خرید ${PromoUiHelper.formatNumber(it, true)} تومان" else "Min ${PromoUiHelper.formatNumber(it, false)}") }
-            promo.scopeTags.forEach { add(it) }
+        val unitStr = if (isFa) "تومان" else "Toman"
+        if (promo.maxCap != null || promo.minOrder != null) {
+            metricsRow.visibility = View.VISIBLE
+            promo.maxCap?.let {
+                maxCard.visibility = View.VISIBLE
+                maxVal.text = "${PromoUiHelper.formatNumber(it, isFa)} $unitStr"
+            }
+            promo.minOrder?.let {
+                minCard.visibility = View.VISIBLE
+                minVal.text = "${PromoUiHelper.formatNumber(it, isFa)} $unitStr"
+            }
         }
-        if (tags.isNotEmpty()) {
+        if (promo.scopeTags.isNotEmpty()) {
             detailsTv.visibility = View.VISIBLE
-            detailsTv.text = tags.joinToString("  •  ")
+            detailsTv.text = promo.scopeTags.joinToString("  •  ")
         }
 
         fun bindUnlockedState(isNowUnlocked: Boolean) {

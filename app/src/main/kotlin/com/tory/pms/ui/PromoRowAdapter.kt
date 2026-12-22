@@ -2,6 +2,7 @@ package com.tory.pms.ui
 
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -10,7 +11,7 @@ import com.tory.pms.databinding.ItemPromoRowBinding
 import com.tory.pms.parser.ParsedPromo
 
 /**
- * Clean, spacious vertical deal row with rounded-square brand avatar and value-dot indicator.
+ * Stitch Screen 1 — Clean grouped deal rows separated by subtle 1dp hairlines.
  */
 class PromoRowAdapter(
     private val isUnlocked: (String) -> Boolean,
@@ -30,11 +31,11 @@ class PromoRowAdapter(
     override fun getItemCount(): Int = items.size
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(items[position], position == items.lastIndex)
     }
 
     inner class Holder(private val b: ItemPromoRowBinding) : RecyclerView.ViewHolder(b.root) {
-        fun bind(promo: ParsedPromo) {
+        fun bind(promo: ParsedPromo, isLast: Boolean) {
             val ctx = b.root.context
             val isFa = LanguageManager.isPersian(ctx)
             val nowMs = System.currentTimeMillis()
@@ -52,10 +53,6 @@ class PromoRowAdapter(
             val brand = if (isFa) promo.merchantNameFa else promo.merchantName
             b.rowTitle.text = brand
             b.rowAvatar.text = brand.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
-            (b.rowAvatar.background as? GradientDrawable)?.mutate()?.let {
-                (it as GradientDrawable).setColor(PromoUiHelper.brandColor(promo.merchantId))
-                b.rowAvatar.background = it
-            }
 
             val expiry = PromoUiHelper.formatExpiry(promo, nowMs, isFa)
             val subParts = buildList {
@@ -67,17 +64,14 @@ class PromoRowAdapter(
             }
             b.rowSubtitle.text = subParts.joinToString(" • ")
 
-            (b.rowValuePill.background as? GradientDrawable)?.mutate()?.let {
-                (it as GradientDrawable).setColor(colors.bg)
-                b.rowValuePill.background = it
-            }
             b.rowValuePill.text = PromoUiHelper.formatValuePill(promo, isFa)
-            b.rowValuePill.setTextColor(colors.text)
+            b.rowValuePill.setTextColor(ContextCompat.getColor(ctx, R.color.pms_text))
 
             b.rowStatusText.text = if (unlocked) promo.code else ctx.getString(R.string.tap_unlock_short)
             b.rowStatusText.setTextColor(
                 ContextCompat.getColor(ctx, if (unlocked) R.color.pms_primary_dark else R.color.pms_muted)
             )
+            b.rowDivider.visibility = if (isLast) View.GONE else View.VISIBLE
             b.root.alpha = if (promo.used || !isActive) 0.56f else 1f
             b.root.setOnClickListener { onRowClick(promo) }
         }

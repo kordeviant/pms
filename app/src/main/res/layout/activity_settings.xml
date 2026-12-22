@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/pms_bg">
@@ -8,7 +9,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
         <TextView
             android:layout_width="match_parent"
@@ -18,115 +22,195 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <TextView
+        <!-- Stitch Privacy Vault Hero Card -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@color/pms_card"
-            android:padding="12dp"
-            android:text="@string/privacy_summary"
-            android:textColor="@color/pms_muted"
-            android:textSize="13sp" />
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_dashboard_hero"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="3dp"
+                android:text="@string/privacy_summary"
+                android:textColor="@color/pms_hero_muted"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <!-- Grouped Alerts Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="@color/pms_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/pms_card_stroke"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp">
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchBgAlerts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/bg_alerts_label"
+                    android:textColor="@color/pms_text" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/pms_divider" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/overlay_label"
+                    android:textColor="@color/pms_text" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:text="@string/language_label"
-            android:textColor="@color/pms_text"
-            android:textSize="14sp"
+            android:textColor="@color/pms_muted"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
 
         <RadioGroup
             android:id="@+id/languageRadioGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_sort_bar"
             android:orientation="horizontal"
-            android:layout_marginTop="4dp">
+            android:padding="4dp">
 
             <RadioButton
                 android:id="@+id/radioLangAuto"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/lang_auto" />
+                android:text="@string/lang_auto"
+                android:textColor="@color/pms_text" />
 
             <RadioButton
                 android:id="@+id/radioLangFa"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/lang_fa" />
+                android:text="@string/lang_fa"
+                android:textColor="@color/pms_text" />
 
             <RadioButton
                 android:id="@+id/radioLangEn"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/lang_en" />
+                android:text="@string/lang_en"
+                android:textColor="@color/pms_text" />
         </RadioGroup>
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchBgAlerts"
+        <!-- Grouped Permissions & Actions -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/bg_alerts_label" />
+            android:layout_marginTop="18dp"
+            app:cardBackgroundColor="@color/pms_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/pms_card_stroke"
+            app:strokeWidth="1dp">
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/overlay_label" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnUsageAccess"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/grant_usage_access" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnUsageAccess"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/grant_usage_access"
+                    android:textColor="@color/pms_text"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/pms_card_stroke" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnNotifListener"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/grant_notif_listener" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotifListener"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/grant_notif_listener"
+                    android:textColor="@color/pms_text"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/pms_card_stroke" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnOverlayPerm"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/grant_overlay" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOverlayPerm"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/grant_overlay"
+                    android:textColor="@color/pms_text"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/pms_card_stroke" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRescanAll"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/btn_rescan_all" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@color/pms_divider" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClearData"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/clear_all_data" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRescanAll"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/btn_rescan_all"
+                    android:textColor="@color/pms_primary_dark"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/pms_primary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnClearData"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/clear_all_data"
+                    android:textColor="@color/pms_rose_text"
+                    app:backgroundTint="@color/pms_rose_bg"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/versionInfoText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="22dp"
+            android:fontFamily="monospace"
             android:gravity="center"
             android:textColor="@color/pms_muted"
-            android:textSize="12sp" />
+            android:textSize="11.5sp" />
     </LinearLayout>
 </ScrollView>

@@ -48,6 +48,8 @@
     <string name="tap_unlock_short">نمایش کد</string>
     <string name="unlocked_copy_short">کپی کد</string>
     <string name="sheet_sms_label">متن اصلی پیامک</string>
+    <string name="sheet_max_cap_label">سقف تخفیف</string>
+    <string name="sheet_min_order_label">حداقل خرید</string>
     <string name="legend_500k">۵۰۰هـ+</string>
     <string name="legend_150k">۱۵۰هـ+</string>
     <string name="legend_50k">۵۰هـ+</string>

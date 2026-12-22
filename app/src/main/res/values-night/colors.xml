@@ -1,49 +1,53 @@
 <resources>
-    <color name="pms_primary">#0D9488</color>
-    <color name="pms_primary_dark">#2DD4BF</color>
-    <color name="pms_primary_soft">#134E4A</color>
-    <color name="pms_accent">#F59E0B</color>
-    <color name="pms_bg">#0A0F1C</color>
-    <color name="pms_card">#131B2E</color>
-    <color name="pms_card_elevated">#1A243A</color>
-    <color name="pms_card_stroke">#223049</color>
-    <color name="pms_text">#F8FAFC</color>
-    <color name="pms_muted">#94A3B8</color>
-    <color name="pms_badge_bg">#3B2308</color>
-    <color name="pms_badge_text">#FCD34D</color>
+    <!-- Tory Deals — Obsidian & Indigo Fintech Vault (Dark / Obsidian) -->
+    <color name="pms_primary">#4F46E5</color>
+    <color name="pms_primary_dark">#818CF8</color>
+    <color name="pms_primary_soft">#1E1B4B</color>
+    <color name="pms_accent">#6366F1</color>
+    <color name="pms_bg">#0B0B0F</color>
+    <color name="pms_card">#14141A</color>
+    <color name="pms_card_elevated">#1C1C24</color>
+    <color name="pms_card_stroke">#272732</color>
+    <color name="pms_divider">#272732</color>
+    <color name="pms_text">#F4F4F6</color>
+    <color name="pms_muted">#9898A6</color>
+    <color name="pms_badge_bg">#2E1065</color>
+    <color name="pms_badge_text">#DDD6FE</color>
     <color name="pms_emerald_bg">#064E3B</color>
-    <color name="pms_emerald_text">#6EE7B7</color>
-    <color name="pms_rose_bg">#3B0A1A</color>
-    <color name="pms_rose_text">#FDA4AF</color>
-    <color name="pms_blue_bg">#172554</color>
-    <color name="pms_blue_text">#93C5FD</color>
-    <color name="pms_code_bg">#0D1526</color>
-    <color name="pms_code_stroke">#2A3A57</color>
-    <color name="pms_hero_start">#0F766E</color>
-    <color name="pms_hero_end">#064E3B</color>
-    <color name="pms_chip_bg">#131B2E</color>
-    <color name="pms_chip_bg_checked">#0D9488</color>
-    <color name="pms_chip_text">#CBD5E1</color>
+    <color name="pms_emerald_text">#A7F3D0</color>
+    <color name="pms_rose_bg">#431407</color>
+    <color name="pms_rose_text">#FED7AA</color>
+    <color name="pms_blue_bg">#1E1B4B</color>
+    <color name="pms_blue_text">#C7D2FE</color>
+    <color name="pms_code_bg">#1C1C24</color>
+    <color name="pms_code_stroke">#3F3F4E</color>
+    <color name="pms_hero_start">#181826</color>
+    <color name="pms_hero_end">#2B2654</color>
+    <color name="pms_hero_stroke">#3730A3</color>
+    <color name="pms_hero_muted">#C7D2FE</color>
+    <color name="pms_chip_bg">#14141A</color>
+    <color name="pms_chip_bg_checked">#4F46E5</color>
+    <color name="pms_chip_text">#F4F4F6</color>
     <color name="pms_on_primary">#FFFFFF</color>
 
-    <!-- Crisp high-contrast Value-Only Tier Palette (Dark) - solid saturated bars for white button text -->
-    <color name="heat_blazing_bar">#E11D48</color>
-    <color name="heat_blazing_bg">#2D101B</color>
-    <color name="heat_blazing_stroke">#6F1D36</color>
-    <color name="heat_blazing_text">#FB7185</color>
+    <!-- Strict Value-Only Tiers (Dark) -->
+    <color name="heat_blazing_bar">#7C3AED</color>
+    <color name="heat_blazing_bg">#2E1065</color>
+    <color name="heat_blazing_stroke">#5B21B6</color>
+    <color name="heat_blazing_text">#DDD6FE</color>
 
-    <color name="heat_hot_bar">#D97706</color>
-    <color name="heat_hot_bg">#2B1E0B</color>
-    <color name="heat_hot_stroke">#78460F</color>
-    <color name="heat_hot_text">#FBBF24</color>
+    <color name="heat_hot_bar">#C2410C</color>
+    <color name="heat_hot_bg">#431407</color>
+    <color name="heat_hot_stroke">#9A3412</color>
+    <color name="heat_hot_text">#FED7AA</color>
 
-    <color name="heat_good_bar">#0D9488</color>
-    <color name="heat_good_bg">#0B2926</color>
-    <color name="heat_good_stroke">#155E56</color>
-    <color name="heat_good_text">#2DD4BF</color>
+    <color name="heat_good_bar">#047857</color>
+    <color name="heat_good_bg">#064E3B</color>
+    <color name="heat_good_stroke">#065F46</color>
+    <color name="heat_good_text">#A7F3D0</color>
 
     <color name="heat_cool_bar">#475569</color>
-    <color name="heat_cool_bg">#1A243A</color>
-    <color name="heat_cool_stroke">#2A3A57</color>
-    <color name="heat_cool_text">#94A3B8</color>
+    <color name="heat_cool_bg">#1C1C24</color>
+    <color name="heat_cool_stroke">#272732</color>
+    <color name="heat_cool_text">#9898A6</color>
 </resources>

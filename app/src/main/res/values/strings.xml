@@ -48,6 +48,8 @@
     <string name="tap_unlock_short">Unlock</string>
     <string name="unlocked_copy_short">Copy</string>
     <string name="sheet_sms_label">Original SMS</string>
+    <string name="sheet_max_cap_label">Max discount</string>
+    <string name="sheet_min_order_label">Min order</string>
     <string name="legend_500k">500K+</string>
     <string name="legend_150k">150K+</string>
     <string name="legend_50k">50K+</string>

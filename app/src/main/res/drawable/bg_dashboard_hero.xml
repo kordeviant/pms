@@ -4,5 +4,6 @@
         android:angle="135"
         android:startColor="@color/pms_hero_start"
         android:endColor="@color/pms_hero_end" />
-    <corners android:radius="20dp" />
+    <stroke android:width="1dp" android:color="@color/pms_hero_stroke" />
+    <corners android:radius="18dp" />
 </shape>
