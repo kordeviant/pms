@@ -37,6 +37,14 @@
     <string name="btn_short_copy">Copy</string>
     <string name="cb_short_unused">Unused</string>
     <string name="cb_short_used">Used</string>
+    <string name="sort_value">Highest value</string>
+    <string name="sort_expiry">Expiring soon</string>
+    <string name="all_deals_title">All deals</string>
+    <string name="sheet_sms_label">Original SMS</string>
+    <string name="legend_500k">500K+</string>
+    <string name="legend_150k">150K+</string>
+    <string name="legend_50k">50K+</string>
+    <string name="color_key_prefix">Value:</string>
     <string name="language_label">App language</string>
     <string name="lang_auto">Auto</string>
     <string name="lang_fa">فارسی</string>

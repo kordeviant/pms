@@ -3,7 +3,7 @@
 - **Current Milestone:** M1 — Iran MVP & Multi-Flavor Open-Source Core
 - **Active Phase:** Phase 3 — Ad Gate UX, Remote Config & CI Secrets Wiring
 - **Status:** in_progress
-- **Last Updated:** 2026-12-21
+- **Last Updated:** 2026-12-22
 - **Application ID:** `com.tory.pms`
 - **Display Name:** `PromoManagementSystem`
 
@@ -27,6 +27,7 @@
 - Implemented **Phase 3 ad-gated code reveal & copy** (masked `XX••••` codes, redacted code inside SMS viewer dialog until unlocked, persistent per-code unlock, countdown **House-Ad Sponsor Dialog**), `RemoteAdConfigLoader` (read-only JSON config), and `AppUpdateChecker` (`irDirect` `apps.json` + SHA-256 verifier). Live-verified on OnePlus: tapping masked `codeBox` opens `تبلیغ حامی` -> countdown enables `نمایش کد`, `globalStore` manifest clean, zero crashes.
 - Wired **real Tapsell Plus `2.3.3` & Adivery `4.10.0` SDK adapters** behind `enableTapsellSdk` / `enableAdiverySdk` (`src/sdkEnabled` vs zero-secret `src/sdkDisabled`), reading gitignored `ad-secrets.properties` or CI env vars. Separated load timeout from full-screen video playback in `AdGateController`. Both real SDK builds succeed; Adivery `4.10.0` live-verified on `Axiom_2` (Android 16, `7.7 MB` APK, clean manifest).
 - Built single-APK **`:ad-ir-waterfall`** (`Adivery 4.10.0 → Tapsell Plus 2.3.3 → House Ad`) with R8/ProGuard keep rules and CI release support. Verified **R8 Release build (`6.6 MB`, `lintVitalRelease` pass)**, `globalStore` manifest clean, and **both SDKs initializing live on `Axiom_2`** (`Adivery configured` + `TapsellPlus initialized network=TAPSELLPLUS`, zero crashes).
+- Redesigned consumer UI around **Value vs Expiry segmented sort bar (`بیشترین ارزش` | `نزدیک‌ترین انقضا`)**, **strict Value-only 3-dot color key** (`۵۰۰هـ+` / `۱۵۰هـ+` / `۵۰هـ+`, independent of expiry countdown), **spacious 3-up horizontal hero carousel** (`PromoTileAdapter`), **scannable vertical all-deals list** (`PromoRowAdapter`), and **Material 3 Detail BottomSheet** (`bottom_sheet_promo_detail.xml` with ad-gated masked code box, `CheckBox`, redacted original SMS lookup, and CTA). Removed dead `PromoAdapter.kt` and `item_promo.xml`. Verified unit tests (`:core-parser:test`, `:core-ai:test`, `:ad-api:test`), `irDirectDebug` waterfall build, `globalStoreDebug` clean manifest, and live install + both-SDK init on `Axiom_2` with zero crashes. (Live `uiautomator` visual verification pending user unlocking `Axiom_2` lockscreen.)
 - Added **Active-Discount Analytics Dashboard** hero card (total valid unused Toman + count + interactive company breakdown strip), replaced button with clear **`CheckBox` (`استفاده نشده` / `استفاده‌شده`)**, and redesigned promo cards (`brand avatar circle`, semantic discount pills, dashed coupon-code container, clean spacing).
 
 ## Decisions Locked
