@@ -15,7 +15,7 @@
       "sha256": "d14155349a7e4ed316debe3b8b93b75bbf112e0167bf20466b2885bdab432e89",
       "sourceUrl": "https://github.com/kordeviant/pms",
       "commit": "9eca90cf",
-      "changelog": "v0.2.3: Google Stitch Obsidian & Electric Indigo Fintech Vault redesign across Home, Deal Sheet, Settings, and Sponsored Ad-Gate \u2014 plus 2-column Cap/Min Order cards and RTL code-box spacing fix.",
+      "changelog": "طراحی جدید و خواناتر، نمایش بهتر سقف تخفیف و حداقل خرید، و رفع مشکل فاصله‌گذاری کادر کد در حالت فارسی.",
       "adConfigUrl": "https://tory.ir/releases/pms/ad-config-ir.json"
     }
   ]
